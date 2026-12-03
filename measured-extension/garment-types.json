@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "notes": "garment_type should be captured per product listing, not per brand — the same brand sells multiple types. Confidence-tier logic (see brands.json) applies independently per garment_type: a brand documented for 'everyday' bras may still be tier 2/3 for its 'sports' line until that line is separately researched.",
+  "garment_types": [
+    {
+      "id": "everyday",
+      "display_name": "Everyday / T-shirt / underwire / push-up / balconette / demi",
+      "sizing_system": "band_cup",
+      "default": true,
+      "notes": "This is the default category and what all brand-level data in brands.json is based on unless a garment_type override is specified for that brand."
+    },
+    {
+      "id": "sports_encapsulation",
+      "display_name": "Sports bra (band+cup / encapsulation style)",
+      "sizing_system": "band_cup",
+      "notes": "Common in higher-end running/athletic brands. Same band+cup formula as everyday bras. Recommendation should note it fits snugger than an everyday bra of the same size, not a different size.",
+      "recommendation_language": "fits snugger than your everyday bra of the same size"
+    },
+    {
+      "id": "sports_compression",
+      "display_name": "Sports bra (S/M/L/XL compression style)",
+      "sizing_system": "alpha_range_bucket",
+      "notes": "Very common on budget/Amazon sellers. Size letter maps to a band+cup RANGE, not a single size (many-to-one). Cannot output 'your size' directly — must bucket the user's band+cup into the listing's specific range table.",
+      "example_bucket_table": {
+        "XXXS": {
+          "band": 28,
+          "cup": [
+            "AA",
+            "A"
+          ]
+        },
+        "XXS": {
+          "band": 30,
+          "cup": [
+            "AA",
+            "A",
+            "B"
+          ]
+        },
+        "XS": {
+          "band": 32,
+          "cup": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "S": {
+          "band": [
+            32,
+            34
+          ],
+          "cup_by_band": {
+            "32": [
+              "D",
+              "E"
+            ],
+            "34": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "M": {
+          "band": [
+            34,
+            36
+          ],
+          "cup_by_band": {
+            "34": [
+              "D",
+              "E"
+            ],
+            "36": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "L": {
+          "band": [
+            36,
+            38
+          ],
+          "cup_by_band": {
+            "36": [
+              "D",
+              "E"
+            ],
+            "38": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "XL": {
+          "band": [
+            38,
+            40
+          ],
+          "cup_by_band": {
+            "38": [
+              "D",
+              "E"
+            ],
+            "40": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "2XL": {
+          "band": [
+            40,
+            42
+          ],
+          "cup_by_band": {
+            "40": [
+              "D",
+              "E"
+            ],
+            "42": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          }
+        },
+        "3XL": {
+          "band": 44,
+          "cup": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        "4XL": {
+          "band": [
+            46,
+            47
+          ],
+          "cup": [
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        "5XL": {
+          "band": [
+            48,
+            50
+          ],
+          "cup": null
+        }
+      },
+      "example_bucket_table_source": "miamifitwear.com/pages/sports-bra-size-chart — illustrative only, always prefer the specific listing's own table if present",
+      "confidence_note": "Because this is a many-to-one mapping and generic sellers vary widely, treat sports_compression recommendations as tier 2 at best unless the specific listing's table is confirmed."
+    },
+    {
+      "id": "sports_impact_level",
+      "display_name": "Sports bra impact level (secondary axis, not a size)",
+      "sizing_system": "not_applicable",
+      "notes": "Impact level (low/medium/high) is independent of size — same measurements need a different STYLE depending on activity, not a different size. Surface as a secondary recommendation, not folded into the size output.",
+      "levels": [
+        {
+          "level": "low",
+          "activities": [
+            "yoga",
+            "walking",
+            "weight training",
+            "hiking"
+          ],
+          "style_features": [
+            "compression only",
+            "no adjustable band/straps needed for A-B cups"
+          ]
+        },
+        {
+          "level": "medium",
+          "activities": [
+            "cycling",
+            "hiking with pack",
+            "moderate cardio"
+          ],
+          "style_features": [
+            "compression/encapsulation hybrid",
+            "adjustable band recommended for C-DD"
+          ]
+        },
+        {
+          "level": "high",
+          "activities": [
+            "running",
+            "HIIT",
+            "jumping sports"
+          ],
+          "style_features": [
+            "encapsulation with wide adjustable straps",
+            "thicker band",
+            "individual cup separation especially for D+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bralette_wireless",
+      "display_name": "Bralette / wireless comfort bra",
+      "sizing_system": "alpha_range_bucket",
+      "notes": "Frequently alpha-sized (S/M/L/XL) even from brands that use band+cup elsewhere (e.g. Aerie SMOOTHEZ Bra-ish and the OFFLINE by Aerie Real Me sports line, Calvin Klein Modern Cotton). Same many-to-one mapping problem as sports_compression — needs its own band+cup-to-letter table per brand, do not reuse the sports_compression table.",
+      "known_brand_overrides": [
+        "aerie",
+        "calvin_klein"
+      ]
+    },
+    {
+      "id": "bandeau",
+      "display_name": "Bandeau / tube bra",
+      "sizing_system": "alpha_range_bucket",
+      "notes": "A straight band of fabric with no separated cups and no straps. Kept separate from bralette_wireless rather than folded into it: a bandeau has no cup shaping at all, so its letter sizes map to a band range far more than to a cup range, and a brand publishing both lines does not necessarily size them the same way. Same many-to-one problem as the other alpha systems, so it needs its own per-brand table and must not borrow one.",
+      "known_brand_overrides": []
+    },
+    {
+      "id": "nursing",
+      "display_name": "Nursing bra",
+      "sizing_system": "band_cup",
+      "notes": "Generally standard band+cup sizing, but recommend sizing to CURRENT pregnancy/postpartum measurements with room to size up. Flag as provisional — the answer is deliberately not a fixed long-term recommendation.",
+      "recommendation_language": "based on your current measurements. Many people size up as nursing progresses, so recheck in a few weeks if fit changes"
+    },
+    {
+      "id": "shapewear",
+      "display_name": "Shapewear / bodysuit with built-in bra",
+      "sizing_system": "jump_sized",
+      "notes": "Often jump-sized (XXS-4X) rather than band+cup at all (e.g. SKIMS). Do not force into the band/cup schema — treat as a fully separate garment type with its own size chart per brand.",
+      "known_brand_overrides": [
+        "skims"
+      ]
+    }
+  ]
+}

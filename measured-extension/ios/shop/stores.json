@@ -1,0 +1,1632 @@
+{
+ "_comment": "Phase 412: the Shop home's stores. Made by ios/scripts/shop-stores.js from Phase 407's live listings (every retailer with a reader, read on an iPhone's page in Safari's engine), Phase 424's six more, Phase 426's six, Phase 455's five, Phase 457's five and Chantelle (Phase 458, opened on Dan's iPhone) read the same way, and the roster's order: the release's seven, then the off-price stores (Phase 480), then by roster position, then the stores selling many brands, A to Z. Ships inside the app; nothing is downloaded.",
+ "stores": [
+  {
+   "id": "amazon",
+   "name": "Amazon",
+   "domain": "amazon.com",
+   "url": "https://www.amazon.com/s?k=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "big",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.amazon.com/s?k=womens+swimsuits",
+    "underwear": "https://www.amazon.com/s?k=womens+underwear"
+   }
+  },
+  {
+   "id": "walmart",
+   "name": "Walmart",
+   "domain": "walmart.com",
+   "url": "https://www.walmart.com/search?q=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "big",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.walmart.com/search?q=womens+swimsuits",
+    "underwear": "https://www.walmart.com/search?q=womens+underwear"
+   }
+  },
+  {
+   "id": "target",
+   "name": "Target",
+   "domain": "target.com",
+   "url": "https://www.target.com/s?searchTerm=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "big",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.target.com/s?searchTerm=womens+swimsuits",
+    "underwear": "https://www.target.com/s?searchTerm=womens+underwear"
+   }
+  },
+  {
+   "id": "macys",
+   "name": "Macy's",
+   "domain": "macys.com",
+   "url": "https://www.macys.com/shop/search?keyword=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "department",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.macys.com/shop/search?keyword=womens+swimsuits",
+    "underwear": "https://www.macys.com/shop/search?keyword=womens+underwear"
+   }
+  },
+  {
+   "id": "nordstrom",
+   "name": "Nordstrom",
+   "domain": "nordstrom.com",
+   "url": "https://www.nordstrom.com/sr?keyword=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "brand": "nordstrom",
+   "type": "department",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.nordstrom.com/sr?keyword=womens+swimsuits",
+    "underwear": "https://www.nordstrom.com/sr?keyword=womens+underwear"
+   }
+  },
+  {
+   "id": "kohls",
+   "name": "Kohl's",
+   "domain": "kohls.com",
+   "url": "https://www.kohls.com/search.jsp?search=bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "department",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.kohls.com/search.jsp?search=womens+swimsuits",
+    "underwear": "https://www.kohls.com/search.jsp?search=womens+underwear"
+   }
+  },
+  {
+   "id": "jcpenney",
+   "name": "JCPenney",
+   "domain": "jcpenney.com",
+   "url": "https://www.jcpenney.com/s/bras",
+   "group": "retailer",
+   "line": "Many brands",
+   "type": "department",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.jcpenney.com/s/womens-swimsuits",
+    "underwear": "https://www.jcpenney.com/s/womens-underwear"
+   }
+  },
+  {
+   "id": "tjmaxx",
+   "name": "TJ Maxx",
+   "domain": "tjmaxx.tjx.com",
+   "url": "https://tjmaxx.tjx.com/store/shop/womens-bras/_/N-3404991388",
+   "group": "off-price",
+   "line": "Off-price, many brands",
+   "type": "offPrice",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://tjmaxx.tjx.com/",
+    "underwear": "https://tjmaxx.tjx.com/"
+   }
+  },
+  {
+   "id": "marshalls",
+   "name": "Marshalls",
+   "domain": "marshalls.com",
+   "url": "https://www.marshalls.com/us/store/shop/womens-bras/_/N-4112732465",
+   "group": "off-price",
+   "line": "Off-price, many brands",
+   "type": "offPrice",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.marshalls.com/",
+    "underwear": "https://www.marshalls.com/"
+   }
+  },
+  {
+   "id": "nordstromrack",
+   "name": "Nordstrom Rack",
+   "domain": "nordstromrack.com",
+   "url": "https://www.nordstromrack.com/search?origin=keywordsearch&keyword=bras&filterByProductType=clothing_bras",
+   "group": "off-price",
+   "line": "Off-price, many brands",
+   "type": "offPrice",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.nordstromrack.com/search?origin=keywordsearch&keyword=womens%20swimsuits",
+    "underwear": "https://www.nordstromrack.com/search?origin=keywordsearch&keyword=womens%20underwear"
+   }
+  },
+  {
+   "id": "sierra",
+   "name": "Sierra",
+   "domain": "sierra.com",
+   "url": "https://www.sierra.com/s~womens-bras/",
+   "group": "off-price",
+   "line": "Off-price, many brands",
+   "type": "offPrice",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ],
+   "pages": {
+    "swim": "https://www.sierra.com/",
+    "underwear": "https://www.sierra.com/"
+   }
+  },
+  {
+   "id": "victoriassecret",
+   "name": "Victoria's Secret",
+   "domain": "victoriassecret.com",
+   "url": "https://www.victoriassecret.com/",
+   "group": "roster",
+   "position": 0,
+   "brand": "victorias_secret",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "blush",
+   "name": "Blush",
+   "domain": "blushlingerie.com",
+   "url": "https://www.blushlingerie.com/",
+   "group": "roster",
+   "position": 2,
+   "brand": "blush",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "naturana",
+   "name": "Naturana",
+   "domain": "naturana.com",
+   "url": "https://www.naturana.com/",
+   "group": "roster",
+   "position": 4,
+   "brand": "naturana",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "thirdlove",
+   "name": "ThirdLove",
+   "domain": "thirdlove.com",
+   "url": "https://www.thirdlove.com/",
+   "group": "roster",
+   "position": 5,
+   "brand": "thirdlove",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "oldnavy",
+   "name": "Old Navy",
+   "domain": "oldnavy.gap.com",
+   "url": "https://oldnavy.gap.com/",
+   "group": "roster",
+   "position": 6,
+   "brand": "old_navy",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "aerie",
+   "name": "Aerie",
+   "domain": "ae.com",
+   "url": "https://www.ae.com/",
+   "group": "roster",
+   "position": 7,
+   "brand": "aerie",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "skims",
+   "name": "SKIMS",
+   "domain": "skims.com",
+   "url": "https://skims.com/",
+   "group": "roster",
+   "position": 8,
+   "brand": "skims",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "calvinklein",
+   "name": "Calvin Klein",
+   "domain": "calvinklein.us",
+   "url": "https://www.calvinklein.us/",
+   "group": "roster",
+   "position": 9,
+   "brand": "calvin_klein",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "torrid",
+   "name": "Torrid",
+   "domain": "torrid.com",
+   "url": "https://www.torrid.com/",
+   "group": "roster",
+   "position": 10,
+   "tags": [
+    "plus"
+   ],
+   "line": "Plus sizes",
+   "brand": "torrid",
+   "type": "plus",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "lanebryant",
+   "name": "Lane Bryant",
+   "domain": "lanebryant.com",
+   "url": "https://www.lanebryant.com/",
+   "group": "roster",
+   "position": 11,
+   "tags": [
+    "plus"
+   ],
+   "line": "Plus sizes",
+   "brand": "cacique_lane_bryant",
+   "type": "plus",
+   "categories": [
+    "bras",
+    "swim"
+   ]
+  },
+  {
+   "id": "savagex",
+   "name": "Savage X Fenty",
+   "domain": "savagex.com",
+   "url": "https://www.savagex.com/",
+   "group": "roster",
+   "position": 12,
+   "brand": "savage_x_fenty",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "natori",
+   "name": "Natori",
+   "domain": "natori.com",
+   "url": "https://www.natori.com/",
+   "group": "roster",
+   "position": 14,
+   "brand": "natori",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "chantelle",
+   "name": "Chantelle",
+   "domain": "us.chantelle.com",
+   "url": "https://us.chantelle.com/",
+   "group": "roster",
+   "position": 15,
+   "brand": "chantelle",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "soma",
+   "name": "Soma",
+   "domain": "soma.com",
+   "url": "https://www.soma.com/",
+   "group": "roster",
+   "position": 16,
+   "brand": "soma",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "adoreme",
+   "name": "Adore Me",
+   "domain": "adoreme.com",
+   "url": "https://www.adoreme.com/",
+   "group": "roster",
+   "position": 17,
+   "brand": "adore_me",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "knix",
+   "name": "Knix",
+   "domain": "knix.com",
+   "url": "https://www.knix.com/",
+   "group": "roster",
+   "position": 18,
+   "brand": "knix",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "cuup",
+   "name": "CUUP",
+   "domain": "shopcuup.com",
+   "url": "https://www.shopcuup.com/",
+   "group": "roster",
+   "position": 20,
+   "tags": [
+    "plus"
+   ],
+   "line": "Plus sizes",
+   "brand": "cuup",
+   "type": "plus",
+   "categories": [
+    "bras",
+    "swim",
+    "underwear"
+   ]
+  },
+  {
+   "id": "lasenza",
+   "name": "La Senza",
+   "domain": "lasenza.com",
+   "url": "https://www.lasenza.com/",
+   "group": "roster",
+   "position": 26,
+   "brand": "la_senza",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "jockey",
+   "name": "Jockey",
+   "domain": "jockey.com",
+   "url": "https://www.jockey.com/",
+   "group": "roster",
+   "position": 28,
+   "brand": "jockey",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "nike",
+   "name": "Nike",
+   "domain": "nike.com",
+   "url": "https://www.nike.com/",
+   "group": "roster",
+   "position": 29,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "nike",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "evelynbobbie",
+   "name": "Evelyn & Bobbie",
+   "domain": "evelynbobbie.com",
+   "url": "https://www.evelynbobbie.com/",
+   "group": "roster",
+   "position": 30,
+   "tags": [
+    "plus"
+   ],
+   "line": "Plus sizes",
+   "brand": "evelyn_bobbie",
+   "type": "plus",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "panache",
+   "name": "Panache",
+   "domain": "panache-lingerie.com",
+   "url": "https://www.panache-lingerie.com/",
+   "group": "roster",
+   "position": 31,
+   "brand": "panache",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "freya",
+   "name": "Freya",
+   "domain": "freyalingerie.com",
+   "url": "https://www.freyalingerie.com/",
+   "group": "roster",
+   "position": 32,
+   "brand": "freya",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "elomi",
+   "name": "Elomi",
+   "domain": "elomilingerie.com",
+   "url": "https://www.elomilingerie.com/",
+   "group": "roster",
+   "position": 33,
+   "tags": [
+    "plus"
+   ],
+   "line": "Plus sizes",
+   "brand": "elomi",
+   "type": "plus",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "fantasie",
+   "name": "Fantasie",
+   "domain": "fantasie.com",
+   "url": "https://www.fantasie.com/",
+   "group": "roster",
+   "position": 34,
+   "brand": "fantasie",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "simoneperele",
+   "name": "Simone Perele",
+   "domain": "us.simone-perele.com",
+   "url": "https://us.simone-perele.com/",
+   "group": "roster",
+   "position": 41,
+   "brand": "simone_perele",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "honeybirdette",
+   "name": "Honey Birdette",
+   "domain": "us.honeybirdette.com",
+   "url": "https://us.honeybirdette.com/",
+   "group": "roster",
+   "position": 44,
+   "brand": "honey_birdette",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "montelle",
+   "name": "Montelle",
+   "domain": "montelleintimates.com",
+   "url": "https://montelleintimates.com/",
+   "group": "roster",
+   "position": 47,
+   "brand": "montelle",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "freepeople",
+   "name": "Free People",
+   "domain": "freepeople.com",
+   "url": "https://www.freepeople.com/",
+   "group": "roster",
+   "position": 65,
+   "brand": "free_people",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "honeylove",
+   "name": "Honeylove",
+   "domain": "honeylove.com",
+   "url": "https://www.honeylove.com/",
+   "group": "roster",
+   "position": 66,
+   "brand": "honeylove",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "pepper",
+   "name": "Pepper",
+   "domain": "wearpepper.com",
+   "url": "https://www.wearpepper.com/",
+   "group": "roster",
+   "position": 68,
+   "brand": "pepper",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "huit",
+   "name": "HUIT",
+   "domain": "huit.com",
+   "url": "https://www.huit.com/",
+   "group": "roster",
+   "position": 73,
+   "brand": "huit",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "cottonon",
+   "name": "Cotton On",
+   "domain": "cottonon.com",
+   "url": "https://cottonon.com/",
+   "group": "roster",
+   "position": 76,
+   "brand": "cotton_on_body",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "felina",
+   "name": "Felina",
+   "domain": "felina.com",
+   "url": "https://www.felina.com/",
+   "group": "roster",
+   "position": 79,
+   "brand": "felina",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "harperwilde",
+   "name": "Harper Wilde",
+   "domain": "harperwilde.com",
+   "url": "https://harperwilde.com/",
+   "group": "roster",
+   "position": 80,
+   "brand": "harper_wilde",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "ongossamer",
+   "name": "On Gossamer",
+   "domain": "ongossamer.com",
+   "url": "https://www.ongossamer.com/",
+   "group": "roster",
+   "position": 81,
+   "brand": "on_gossamer",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "lemystere",
+   "name": "Le Mystère",
+   "domain": "lemystere.com",
+   "url": "https://www.lemystere.com/",
+   "group": "roster",
+   "position": 84,
+   "brand": "le_mystere",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "amoena",
+   "name": "Amoena",
+   "domain": "amoena.us",
+   "url": "https://amoena.us/",
+   "group": "roster",
+   "position": 87,
+   "brand": "amoena",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "araks",
+   "name": "Araks",
+   "domain": "araks.com",
+   "url": "https://www.araks.com/",
+   "group": "roster",
+   "position": 88,
+   "brand": "araks",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "pact",
+   "name": "Pact",
+   "domain": "wearpact.com",
+   "url": "https://wearpact.com/",
+   "group": "roster",
+   "position": 95,
+   "brand": "pact",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "kindredbravely",
+   "name": "Kindred Bravely",
+   "domain": "kindredbravely.com",
+   "url": "https://www.kindredbravely.com/",
+   "group": "roster",
+   "position": 97,
+   "tags": [
+    "nursing"
+   ],
+   "line": "Nursing bras",
+   "brand": "kindred_bravely",
+   "type": "nursing",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "brooks",
+   "name": "Brooks",
+   "domain": "brooksrunning.com",
+   "url": "https://www.brooksrunning.com/",
+   "group": "roster",
+   "position": 102,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "brooks",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "newbalance",
+   "name": "New Balance",
+   "domain": "newbalance.com",
+   "url": "https://www.newbalance.com/",
+   "group": "roster",
+   "position": 106,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "new_balance",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "athleta",
+   "name": "Athleta",
+   "domain": "athleta.gap.com",
+   "url": "https://athleta.gap.com/",
+   "group": "roster",
+   "position": 115,
+   "brand": "athleta",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "champion",
+   "name": "Champion",
+   "domain": "champion.com",
+   "url": "https://www.champion.com/",
+   "group": "roster",
+   "position": 116,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "champion",
+   "type": "sports",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "lululemon",
+   "name": "lululemon",
+   "domain": "shop.lululemon.com",
+   "url": "https://shop.lululemon.com/",
+   "group": "roster",
+   "position": 117,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "lululemon",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "vuori",
+   "name": "Vuori",
+   "domain": "vuoriclothing.com",
+   "url": "https://vuoriclothing.com/",
+   "group": "roster",
+   "position": 118,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "vuori",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "aloyoga",
+   "name": "Alo Yoga",
+   "domain": "aloyoga.com",
+   "url": "https://www.aloyoga.com/",
+   "group": "roster",
+   "position": 120,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "alo_yoga",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "bluebella",
+   "name": "Bluebella",
+   "domain": "bluebella.us",
+   "url": "https://www.bluebella.us/",
+   "group": "roster",
+   "position": 121,
+   "brand": "bluebella",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "fabletics",
+   "name": "Fabletics",
+   "domain": "fabletics.com",
+   "url": "https://www.fabletics.com/",
+   "group": "roster",
+   "position": 123,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "fabletics",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "kiki",
+   "name": "Kiki de Montparnasse",
+   "domain": "kikidm.com",
+   "url": "https://www.kikidm.com/",
+   "group": "roster",
+   "position": 125,
+   "brand": "kiki_de_montparnasse",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "livy",
+   "name": "Livy",
+   "domain": "li-vy.com",
+   "url": "https://www.li-vy.com/",
+   "group": "roster",
+   "position": 128,
+   "brand": "livy",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "momcozy",
+   "name": "Momcozy",
+   "domain": "momcozy.com",
+   "url": "https://momcozy.com/",
+   "group": "roster",
+   "position": 129,
+   "tags": [
+    "nursing"
+   ],
+   "line": "Nursing bras",
+   "brand": "momcozy",
+   "type": "nursing",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "spanx",
+   "name": "SPANX",
+   "domain": "spanx.com",
+   "url": "https://spanx.com/",
+   "group": "roster",
+   "position": 133,
+   "brand": "spanx",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "asics",
+   "name": "ASICS",
+   "domain": "asics.com",
+   "url": "https://www.asics.com/",
+   "group": "roster",
+   "position": 138,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "asics",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "aubade",
+   "name": "Aubade",
+   "domain": "aubade.com",
+   "url": "https://aubade.com/",
+   "group": "roster",
+   "position": 139,
+   "brand": "aubade",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "swim"
+   ]
+  },
+  {
+   "id": "beyondyoga",
+   "name": "Beyond Yoga",
+   "domain": "beyondyoga.com",
+   "url": "https://beyondyoga.com/",
+   "group": "roster",
+   "position": 140,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "beyond_yoga",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "bouxavenue",
+   "name": "Boux Avenue",
+   "domain": "bouxavenue.com",
+   "url": "https://www.bouxavenue.com/",
+   "group": "roster",
+   "position": 141,
+   "brand": "boux_avenue",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "girlfriend",
+   "name": "Girlfriend Collective",
+   "domain": "girlfriend.com",
+   "url": "https://girlfriend.com/",
+   "group": "roster",
+   "position": 144,
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "gymshark",
+   "name": "Gymshark",
+   "domain": "gymshark.com",
+   "url": "https://www.gymshark.com/",
+   "group": "roster",
+   "position": 145,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "gymshark",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "halara",
+   "name": "Halara",
+   "domain": "halara.com",
+   "url": "https://www.halara.com/",
+   "group": "roster",
+   "position": 146,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "halara",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "ingridandisabel",
+   "name": "Ingrid & Isabel",
+   "domain": "ingridandisabel.com",
+   "url": "https://www.ingridandisabel.com/",
+   "group": "roster",
+   "position": 148,
+   "tags": [
+    "nursing"
+   ],
+   "line": "Nursing bras",
+   "brand": "ingrid_isabel",
+   "type": "nursing",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "maisonlejaby",
+   "name": "Maison Lejaby",
+   "domain": "maisonlejaby.com",
+   "url": "https://www.maisonlejaby.com/",
+   "group": "roster",
+   "position": 151,
+   "brand": "maison_lejaby",
+   "type": "brands",
+   "categories": [
+    "bras",
+    "underwear"
+   ]
+  },
+  {
+   "id": "mariejo",
+   "name": "Marie Jo",
+   "domain": "mariejo.com",
+   "url": "https://www.mariejo.com/",
+   "group": "roster",
+   "position": 152,
+   "brand": "marie_jo",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "marliesdekkers",
+   "name": "Marlies Dekkers",
+   "domain": "marliesdekkers.com",
+   "url": "https://www.marliesdekkers.com/",
+   "group": "roster",
+   "position": 153,
+   "brand": "marlies_dekkers",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "popflex",
+   "name": "POPFLEX",
+   "domain": "popflexactive.com",
+   "url": "https://www.popflexactive.com/",
+   "group": "roster",
+   "position": 157,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "popflex",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "shapermint",
+   "name": "Shapermint",
+   "domain": "shapermint.com",
+   "url": "https://shapermint.com/",
+   "group": "roster",
+   "position": 159,
+   "brand": "shapermint",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "shefit",
+   "name": "SHEFIT",
+   "domain": "shefit.com",
+   "url": "https://shefit.com/",
+   "group": "roster",
+   "position": 160,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "shefit",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "sweatybetty",
+   "name": "Sweaty Betty",
+   "domain": "sweatybetty.com",
+   "url": "https://www.sweatybetty.com/",
+   "group": "roster",
+   "position": 161,
+   "tags": [
+    "sports"
+   ],
+   "line": "Sports bras",
+   "brand": "sweaty_betty",
+   "type": "sports",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "zara",
+   "name": "Zara",
+   "domain": "zara.com",
+   "url": "https://www.zara.com/",
+   "group": "roster",
+   "position": 163,
+   "brand": "zara",
+   "type": "brands",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "barenecessities",
+   "name": "Bare Necessities",
+   "domain": "barenecessities.com",
+   "url": "https://www.barenecessities.com/",
+   "group": "many brands",
+   "line": "Many brands",
+   "type": "more",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "breastfeedingsupply",
+   "name": "Breastfeeding Supply",
+   "domain": "breastfeedingsupply.com",
+   "url": "https://breastfeedingsupply.com/",
+   "group": "many brands",
+   "tags": [
+    "nursing"
+   ],
+   "line": "Many brands, nursing bras",
+   "type": "more",
+   "categories": [
+    "bras"
+   ]
+  },
+  {
+   "id": "nextus",
+   "name": "Next",
+   "domain": "next.us",
+   "url": "https://www.next.us/",
+   "group": "many brands",
+   "line": "Many brands",
+   "type": "more",
+   "categories": [
+    "bras"
+   ]
+  }
+ ],
+ "_directory_comment": "Phase 501 (UX-2): the store directory, made by ios/scripts/shop-stores.js with the stores, read by src/storeDirectory.js (the app, the extension's popup and the site). Each store's line is what she'll find there, from its group and tags; brand is its own brand's record in brands.json, where it has one. headline: Dan's seven names for the top of Shop, by id, in his order, changed only by Dan. bigStores: which of the release's seven are big stores; the rest are department stores. tiles: in Dan's order, each with its stores in the list's order; the shoppingFor tiles show only with the swimUnderwear flag on. Phase 513 (SU-10): each store's categories (bras, swim, underwear: what it sells that Measured Size sizes) fill them, and pages names where its swim and underwear tiles open it (else its own address). New fields only: nothing the app decoded before Phase 501 changed.",
+ "headline": [
+  "amazon",
+  "walmart",
+  "target",
+  "macys",
+  "kohls",
+  "nordstrom",
+  "tjmaxx"
+ ],
+ "bigStores": [
+  "amazon",
+  "walmart",
+  "target"
+ ],
+ "tiles": [
+  {
+   "id": "bras",
+   "name": "Bras",
+   "section": "shoppingFor",
+   "flag": "swimUnderwear",
+   "stores": [
+    "amazon",
+    "walmart",
+    "target",
+    "macys",
+    "nordstrom",
+    "kohls",
+    "jcpenney",
+    "tjmaxx",
+    "marshalls",
+    "nordstromrack",
+    "sierra",
+    "victoriassecret",
+    "blush",
+    "naturana",
+    "thirdlove",
+    "oldnavy",
+    "aerie",
+    "skims",
+    "calvinklein",
+    "torrid",
+    "lanebryant",
+    "savagex",
+    "natori",
+    "chantelle",
+    "soma",
+    "adoreme",
+    "knix",
+    "cuup",
+    "lasenza",
+    "jockey",
+    "nike",
+    "evelynbobbie",
+    "panache",
+    "freya",
+    "elomi",
+    "fantasie",
+    "simoneperele",
+    "honeybirdette",
+    "montelle",
+    "freepeople",
+    "honeylove",
+    "pepper",
+    "huit",
+    "cottonon",
+    "felina",
+    "harperwilde",
+    "ongossamer",
+    "lemystere",
+    "amoena",
+    "araks",
+    "pact",
+    "kindredbravely",
+    "brooks",
+    "newbalance",
+    "athleta",
+    "champion",
+    "lululemon",
+    "vuori",
+    "aloyoga",
+    "bluebella",
+    "fabletics",
+    "kiki",
+    "livy",
+    "momcozy",
+    "spanx",
+    "asics",
+    "aubade",
+    "beyondyoga",
+    "bouxavenue",
+    "girlfriend",
+    "gymshark",
+    "halara",
+    "ingridandisabel",
+    "maisonlejaby",
+    "mariejo",
+    "marliesdekkers",
+    "popflex",
+    "shapermint",
+    "shefit",
+    "sweatybetty",
+    "zara",
+    "barenecessities",
+    "breastfeedingsupply",
+    "nextus"
+   ],
+   "examples": [
+    "victoriassecret",
+    "thirdlove",
+    "soma"
+   ]
+  },
+  {
+   "id": "swim",
+   "name": "Swim",
+   "section": "shoppingFor",
+   "flag": "swimUnderwear",
+   "stores": [
+    "amazon",
+    "walmart",
+    "target",
+    "macys",
+    "nordstrom",
+    "kohls",
+    "jcpenney",
+    "tjmaxx",
+    "marshalls",
+    "nordstromrack",
+    "sierra",
+    "victoriassecret",
+    "naturana",
+    "oldnavy",
+    "aerie",
+    "skims",
+    "lanebryant",
+    "natori",
+    "adoreme",
+    "cuup",
+    "aubade"
+   ],
+   "examples": [
+    "aerie",
+    "victoriassecret",
+    "oldnavy"
+   ]
+  },
+  {
+   "id": "underwear",
+   "name": "Underwear",
+   "section": "shoppingFor",
+   "flag": "swimUnderwear",
+   "stores": [
+    "amazon",
+    "walmart",
+    "target",
+    "macys",
+    "nordstrom",
+    "kohls",
+    "jcpenney",
+    "tjmaxx",
+    "marshalls",
+    "nordstromrack",
+    "sierra",
+    "victoriassecret",
+    "blush",
+    "naturana",
+    "thirdlove",
+    "oldnavy",
+    "aerie",
+    "skims",
+    "calvinklein",
+    "savagex",
+    "natori",
+    "soma",
+    "adoreme",
+    "knix",
+    "cuup",
+    "jockey",
+    "elomi",
+    "felina",
+    "ongossamer",
+    "pact",
+    "champion",
+    "maisonlejaby"
+   ],
+   "examples": [
+    "aerie",
+    "jockey",
+    "calvinklein"
+   ]
+  },
+  {
+   "id": "big",
+   "name": "Big stores",
+   "section": "browse",
+   "stores": [
+    "amazon",
+    "walmart",
+    "target"
+   ]
+  },
+  {
+   "id": "department",
+   "name": "Department stores",
+   "section": "browse",
+   "stores": [
+    "macys",
+    "nordstrom",
+    "kohls",
+    "jcpenney"
+   ]
+  },
+  {
+   "id": "offPrice",
+   "name": "Off-price",
+   "section": "browse",
+   "stores": [
+    "tjmaxx",
+    "marshalls",
+    "nordstromrack",
+    "sierra"
+   ]
+  },
+  {
+   "id": "plus",
+   "name": "Plus size",
+   "section": "browse",
+   "stores": [
+    "torrid",
+    "lanebryant",
+    "cuup",
+    "evelynbobbie",
+    "elomi"
+   ]
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "section": "browse",
+   "stores": [
+    "nike",
+    "brooks",
+    "newbalance",
+    "champion",
+    "lululemon",
+    "vuori",
+    "aloyoga",
+    "fabletics",
+    "asics",
+    "beyondyoga",
+    "gymshark",
+    "halara",
+    "popflex",
+    "shefit",
+    "sweatybetty"
+   ]
+  },
+  {
+   "id": "nursing",
+   "name": "Nursing",
+   "section": "browse",
+   "stores": [
+    "kindredbravely",
+    "momcozy",
+    "ingridandisabel",
+    "breastfeedingsupply"
+   ]
+  },
+  {
+   "id": "brands",
+   "name": "Brand stores",
+   "section": "browse",
+   "stores": [
+    "victoriassecret",
+    "blush",
+    "naturana",
+    "thirdlove",
+    "oldnavy",
+    "aerie",
+    "skims",
+    "calvinklein",
+    "torrid",
+    "lanebryant",
+    "savagex",
+    "natori",
+    "chantelle",
+    "soma",
+    "adoreme",
+    "knix",
+    "cuup",
+    "lasenza",
+    "jockey",
+    "nike",
+    "evelynbobbie",
+    "panache",
+    "freya",
+    "elomi",
+    "fantasie",
+    "simoneperele",
+    "honeybirdette",
+    "montelle",
+    "freepeople",
+    "honeylove",
+    "pepper",
+    "huit",
+    "cottonon",
+    "felina",
+    "harperwilde",
+    "ongossamer",
+    "lemystere",
+    "amoena",
+    "araks",
+    "pact",
+    "kindredbravely",
+    "brooks",
+    "newbalance",
+    "athleta",
+    "champion",
+    "lululemon",
+    "vuori",
+    "aloyoga",
+    "bluebella",
+    "fabletics",
+    "kiki",
+    "livy",
+    "momcozy",
+    "spanx",
+    "asics",
+    "aubade",
+    "beyondyoga",
+    "bouxavenue",
+    "girlfriend",
+    "gymshark",
+    "halara",
+    "ingridandisabel",
+    "maisonlejaby",
+    "mariejo",
+    "marliesdekkers",
+    "popflex",
+    "shapermint",
+    "shefit",
+    "sweatybetty",
+    "zara"
+   ]
+  },
+  {
+   "id": "more",
+   "name": "Shops with many brands",
+   "section": "browse",
+   "stores": [
+    "barenecessities",
+    "breastfeedingsupply",
+    "nextus"
+   ]
+  }
+ ]
+}

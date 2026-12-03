@@ -1,0 +1,2684 @@
+/* Measured — popup styles (v0.2)
+   Warm, card-based visual system so this reads as a trustworthy
+   product handling personal body measurements, not a bare dev form.
+   No network resources (fonts/icons) — this must keep working when
+   opened directly as a file, not just as an installed extension. */
+
+/* Phase 24 Fix 1 (real, live-confirmed regression — and the SECOND
+   time this exact class of bug has shipped): the browser's default
+   `[hidden] { display: none }` is a UA-stylesheet rule, so ANY author
+   rule that sets `display` on the same element wins at equal
+   specificity and silently defeats `element.hidden = true` in JS.
+   Phase 20 hit this with `.signalWrap { display: inline-block }` and
+   patched that one class. Phase 23 then added a spinner with
+   `.productLoading { display: flex }` and reintroduced it exactly:
+   the loading indicator kept rendering underneath a finished, correct
+   result, because hiding it in JS had no visual effect at all.
+   Patching one class at a time clearly does not hold, so this is the
+   structural fix — `hidden` now genuinely means hidden for every
+   element in this popup, whatever else its own rules say. */
+[hidden] {
+  display: none !important;
+}
+
+/* Phase 411 (Dan's decision, 2026-10-09): one set of colours, named once, so
+   the popup follows the system's light or dark setting in every browser and
+   in Safari's sheet. Light is the card as it has always looked, apart from
+   three contrast fixes (WCAG 2, against the card #FFFDFB): the rose as text
+   or under white text was 3.76:1 and 3.82:1, below AA's 4.5:1, so text, links
+   and buttons use the deeper rose the hover states already used (#A8556D,
+   4.94:1 as text, 5.02:1 under white), and the hover goes one step deeper; the
+   muted grey was 4.01:1 (#8A7B72), now #776A61 (5.15:1); the greyed size of a
+   card with nothing to buy was 2.40:1, now #978A80 (3.30:1, AA for large
+   text). The lighter rose stays where it decorates (the tape in the measuring
+   drawings, the focus ring, the spinner). Dark is a warm charcoal, every pair
+   at 4.5:1 or more, its page, card, text and rose the site's own dark colours
+   (release/site.js), so the two read as one product
+   (PHASE411_SIMPLER_CARD_DARK_LARGER_TEXT_FINDINGS.md lists each pair). The
+   badge colours keep their hues in both. */
+:root {
+  color-scheme: light dark;
+  --page: #FBEFEA;
+  --card: #FFFDFB;
+  --line: #EDE1DA;
+  --card-shadow: rgba(43, 36, 32, 0.08);
+  --ink: #2B2420;
+  --ink-2: #57493F;
+  --ink-link: #5C4A3F;
+  --muted: #776A61;
+  --faint: #978A80;
+  --rule: #D8CCC0;
+  --field-line: #D8C8BE;
+  --field-bg: #FFFDFB;
+  --tint: #F3EEEA;
+  --tint-hover: #F7EFEA;
+  --accent: #C0687A;
+  --accent-text: #A8556D;
+  --accent-text-hover: #8F475C;
+  --accent-fill: #A8556D;
+  --accent-fill-hover: #8F475C;
+  --on-accent: #FFFFFF;
+  --focus: #C0687A;
+  --spinner-track: #E6D8D0;
+  --good: #4C7A63;
+  --danger: #A6423A;
+  --plum: #8A5A66;
+  /* Phase 470: the guide's pictures, the app's palette, no skin tone. */
+  --guide-tile: #F8E8EC;
+  --guide-form: #C98497;
+  --guide-form2: #7E3A55;
+  --figure-line: #9C8A7F;
+  --popover-bg: #2B2420;
+  --popover-ink: #FFFDFB;
+  --popover-muted: #D8CFC8;
+  --popover-current: #E8B4A0;
+  --popover-rule: rgba(255, 253, 251, 0.12);
+  --popover-shadow: rgba(43, 36, 32, 0.2);
+  /* Phase 430 (the rating rework; Dan's pick, 2026-10-13: option C, "bring down
+     the shade of best match just a little"): each tier its own hue, every one
+     filled. Best alone solid, a deep green with white text, a shade lighter than
+     the option shown; Strong a soft teal, Good a soft sky blue, Fair a soft
+     lilac, each with dark text. Nothing amber, orange, red or grey.
+     The names keep Phase 418's tokens (--possible-* is Good Match, --limited-*
+     Fair Match). Was (Phase 418): one green family fading as the rating got less sure. */
+  --best-ink: #FFFFFF; --best-bg: #237652;
+  --strong-ink: #0B4F47; --strong-bg: #C4EAE3;
+  --possible-ink: #1F3F6C; --possible-bg: #DCE6F8;
+  --limited-ink: #4A3870; --limited-bg: #EDE4F7;
+  /* Phase 418: the warning look (a real problem only), and the calm tiers' rose
+     outline (3.44:1 on the card) and ink; the amber and grey pills are gone. */
+  --warn-ink: #804A43; --warn-bg: #FFEBE8;
+  --calm-line: #B5788A; --calm-ink: #57493F;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --guide-tile: #3A272C;
+    --guide-form: #C98497;
+    --guide-form2: #F0BFCD;
+    --page: #1E1917;
+    --card: #29221F;
+    --line: #4A3E39;
+    --card-shadow: rgba(0, 0, 0, 0.35);
+    --ink: #F3ECE8;
+    --ink-2: #D9CCC5;
+    --ink-link: #E6D9D1;
+    --muted: #B3A69E;
+    --faint: #857770;
+    --rule: #4A3E3A;
+    --field-line: #5A4B46;
+    --field-bg: #231D1B;
+    --tint: #332A27;
+    --tint-hover: #3A302C;
+    --accent: #E29AAB;
+    --accent-text: #E29AAB;
+    --accent-text-hover: #F5C3CE;
+    --accent-fill: #E29AAB;
+    --accent-fill-hover: #F2B9C5;
+    --on-accent: #2B1C21;
+    --focus: #E29AAB;
+    --spinner-track: #4A3E3A;
+    --good: #8FCBAE;
+    --danger: #F0968C;
+    --plum: #D9A3B1;
+    --figure-line: #8C7B73;
+    --popover-bg: #3A312D;
+    --popover-ink: #F3EAE5;
+    --popover-muted: #CDBFB7;
+    --popover-current: #F0B7A3;
+    --popover-rule: rgba(243, 234, 229, 0.12);
+    --popover-shadow: rgba(0, 0, 0, 0.45);
+    --best-ink: #FFFFFF; --best-bg: #2E8159;
+    --strong-ink: #B4EAE1; --strong-bg: #15423D;
+    --possible-ink: #CADCF6; --possible-bg: #1F3552;
+    --limited-ink: #DFD2F4; --limited-bg: #352B4C;
+    --warn-ink: #F2B5AD; --warn-bg: #45282A;
+    --calm-line: #B07A88; --calm-ink: #D9CCC5;
+  }
+}
+
+/* Phase 411: larger text. Every font size is in rem, a sixteenth of the root,
+   which is 16 px unless something says otherwise, so at the default size the
+   card is exactly as it was in px. On a computer, browser zoom scales the whole
+   popup, and a larger default font size in the browser's settings scales its
+   text, the card's width growing with it (18.75rem, 300 px at the default), so
+   nothing clips. In Safari on iPhone and iPad, and in the app's Shop tab,
+   src/browserCompat.js sets the root from Dynamic Type (measuredTextScale()):
+   16 px at iOS's default text size, larger as she picks a larger size in
+   Settings, up to twice the default. The sheet scrolls; the big size and the
+   heading grow only so far (min() below), so a size like 32DDD stays on one line.
+   Fields never go under 16 px in a sheet (iOS zooms into a smaller one). */
+
+.popupBody {
+  box-sizing: border-box;
+  width: 18.75rem;
+  margin: 0;
+  padding: 16px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 0.8125rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 12px var(--card-shadow);
+  padding: 24px;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: min(1.25rem, 30px);
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+
+/* --- Shared size display --- */
+
+.sizeLabel {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: min(2.5rem, 60px);
+  font-weight: bold;
+  margin: 4px 0 0;
+  text-align: center;
+  /* Real bug, live-caught: Georgia's digits are old-style (text)
+     figures that dip below the baseline, so a cup letter set right
+     after them (e.g. "32C") visually reads as raised relative to the
+     numbers even though it's the same text node/baseline. Forcing
+     lining figures makes digits sit on the same baseline as capitals. */
+  font-variant-numeric: lining-nums;
+}
+
+/* Fix 4 (density pass): the per-product recommended size is THE
+   answer this whole extension exists to give — deliberately larger
+   and with more breathing room than the shared .sizeLabel default, so
+   it dominates the screen by a wide margin even once badges/toggles
+   render below it. Paired with the density pass moving what used to
+   be several always-visible paragraphs behind collapsed "What does
+   this mean?" toggles, so this number has real visual room instead of
+   sitting in the middle of a wall of text.
+   Phase 20 Fix 2 (confirmed, raised repeatedly): 48px dominated the
+   panel disproportionately. Reduced to still read as the clear visual
+   hero of the card (still noticeably larger than every other element,
+   including the shared 40px .sizeLabel default) without overwhelming
+   the badges/copy beneath it. */
+.productSizeHeadline {
+  font-size: min(2.25rem, 56px);
+  margin: 8px 0 10px;
+}
+
+/* Phase 429 (Dan's Kindred Bravely card: "XL, Busty (E-H)" broke at the
+   hyphen): a size never breaks inside a word or a cup range. The fit shown
+   with her letter is a smaller line of its own under it; the comma between
+   them stays in the text the card is read by, and out of sight. */
+.productSizeHeadline .sizeWhole {
+  white-space: nowrap;
+}
+
+.productSizeHeadline .sizeFitSep {
+  display: none;
+}
+
+.productSizeHeadline .sizeFitLine {
+  display: block;
+  font-size: 0.5em;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Fix 2: when availability comes back out-of-range (no purchasable
+   candidate found at all), the headline number itself is grayed —
+   distinct from the struck-through .struckSize treatment used in
+   .trueSizeLine, since here there IS no confirmed alternative to lead
+   with instead; this is "unconfirmed," not "confirmed sold out." */
+.sizeUnavailable {
+  color: var(--faint);
+}
+
+.sizeSub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 4px 0 16px;
+}
+
+/* --- Product match (shown above the base result when detected) --- */
+
+#productMatch {
+  text-align: center;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.productName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+/* ===========================================================================
+   Two-signal badge system (Fix 6 layout — supersedes the earlier
+   three-badge design). Each signal is a compact, focusable <button>:
+
+     1. FIT (.styleFitBadge) — Fix 4's tiered Great/Good/Likely/
+        Uncertain scale, shown as Best, Strong, Good or Fair Match (Phase
+        430; Possible Match and Limited Data before). Exactly one line, like every other result type here. How
+        much the listing published is a real and separate signal, but it
+        is supporting detail and lives in the calculation panel, beside
+        the attribute clause routed there for the same reason. Hover/tap shows a small, FIXED legend
+        explaining all four tiers (not a per-product sentence anymore —
+        see #fitExplanation below for that), led by a row for a badge
+        that is not a rating (src/chartMatcher.js NON_RATING_LEGEND).
+        There is no longer a separate "brand-data tier" dot: that
+        signal is folded into this one badge rather than shown as its
+        own visual element.
+     2. AVAILABILITY (.availabilityBadge) — a GATE, not a confidence
+        level. Its own icon/color vocabulary entirely, so it can never
+        be mistaken for a confidence tier.
+
+   The per-product "why" (styleAdjustment.js's composed explanation)
+   is now an ALWAYS-VISIBLE line (#fitExplanation), not a popover — see
+   Fix 6's layout sketch. Secondary technical notes (the reworded
+   sizing-system disclaimer, etc.) live behind #secondaryNoteToggle's
+   own small icon instead.
+
+   Color mapping, deliberate per signal (re-check this comment whenever
+   a badge state's underlying meaning changes — that's precisely how a
+   real bug happened once already: a state's TEXT was updated but its
+   CSS class was left pointing at the wrong tier):
+
+     Confidence (great/good/possible/uncertain), Phase 430's looks (Dan's pick
+     of 2026-10-13, option C; src/badgeCopy.js ratingLookClass()):
+       .confidenceGreat    <- 'Great match'                 (Best Match: solid deep green, white text, larger)
+       .confidenceGood     <- 'Good match'                  (Strong Match: soft teal)
+       .confidenceSister   <- 'Likely fits' on her true sister size shown (Good Match's sky blue)
+       .confidenceLikely   <- 'Likely fits' on her own size (Good Match: soft sky blue)
+       .confidenceNeutral  <- 'No style detected' and the badges that are not a
+                              rating, unless a real problem (calm rose outline)
+       .confidenceWarn     <- "Not carried here", "Not on their chart", "Beyond
+                              our range" with nothing close leading (the warning look)
+       .confidenceUncertain<- 'Uncertain, check size chart'  (Fair Match: soft lilac)
+
+     Availability (its own vocabulary, never shared with the above).
+     Confirmed against src/badgeCopy.js's availabilityInfo() this phase
+     — this list had gone stale exactly the way this comment's own
+     opening line warns about, and is why re-checking it live (not just
+     re-reading it) matters:
+       .availGood    <- 'exact' / 'substituted' / 'approximate', all
+                        merged into one "This size is in stock" state —
+                        the substitution's own reasoning lives in the
+                        "why" sentence, not in this badge
+       .availBad     <- 'out-of-range' (bar "Not confirmed here"), and
+                        productUnavailable (checked first)
+       .availNeutral <- "Availability not tracked" (no gridResult, any
+                        reason; or a size whose stock the page doesn't
+                        show) and "Not confirmed here"
+       .availWarn    <- 'low-stock' (Phase 53's real retailer-stated stock line)
+       .availSwap    <- DEAD. No code path returns it any more (see the
+                        rule comment below); kept only as a name history
+                        note, not a state to style.
+   =========================================================================== */
+
+.signalWrap {
+  position: relative;
+  display: inline-block;
+  margin: 6px 0 0;
+}
+
+/* Phase 20's per-class fix for the `[hidden]` problem described at the
+   top of this file. Superseded by the global `[hidden]` rule there
+   (Phase 24), but kept because it documents the first occurrence and
+   costs nothing. */
+.signalWrap[hidden] {
+  display: none;
+}
+
+.signalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+
+.signalIcon {
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+/* Confidence badge (Fix 4)
+   Phase 243 (scope item 3a): one palette, built in OKLCH, each tier
+   keeping its earlier hue. Text and pill share one lightness and chroma
+   across tiers (text L 0.47, pill L 0.955), so they differ mainly in hue.
+   Best Match alone has a mid-tone pill (L 0.86) with darker text, so it
+   stays the strongest badge without the old dark fill. WCAG 2 contrast,
+   text on its pill, computed from these hex values:
+     Best 6.45:1, Strong 5.79:1, Possible 6.07:1, Uncertain 6.14:1,
+     Neutral 5.98:1.
+   Before this phase: 4.85, 4.23, 2.77, 4.39, 3.53; four of five below AA's
+   4.5:1. */
+.styleFitBadge.confidenceGreat { color: var(--best-ink); background: var(--best-bg); }
+.styleFitBadge.confidenceGood { color: var(--strong-ink); background: var(--strong-bg); }
+
+/* Phase 430 (the rating rework, Dan's pick of 2026-10-13, option C): Best Match
+   solid deep green with white text, no check and no bold, still the larger and
+   most prominent badge; Strong a soft teal, Good (her sister size too) a soft sky
+   blue, Fair a soft lilac. WCAG 2 contrast, text on its pill, light / dark: Best
+   5.55 / 4.77, Strong 7.30 / 8.41, Good 8.42 / 8.93, Fair 8.15 / 9.16; Best's pill
+   on the card 5.55 / 3.28. docs/archive/phase430-rating-rework/ has the options.
+   Phase 418 (Dan's decisions of 2026-10-10 after Caitlin read anything not
+   green as "wrong" and skipped right sizes, and his colour decision of
+   2026-10-11, which replaced decision 3's rose outline; src/badgeCopy.js
+   ratingLookClass()) had one green family that faded as the rating got less sure:
+     Best Match      the darkest green, bold, larger, the one marker (a check)
+     Strong Match    today's mint pill one shade darker
+     Possible Match  a lighter green, on her own size or her sister size
+     Limited Data    a very faint green tint, with a green edge so it still reads
+                     as coloured
+     not a rating    (Not a bra size, Between chart sizes, Base size) a calm rose
+                     outline, as no rating
+     a real problem  (not carried and nothing close, not on the brand's chart,
+                     past the range) the one warning look
+   WCAG 2 contrast, text on its pill, light / dark: Best 6.19 / 5.24, Strong
+   7.04 / 6.56, Possible 7.68 / 8.25, Limited 7.51 / 8.81, warning 6.14 / 7.54,
+   the calm outline's text 8.52 / 9.97. Each pill against the next lighter one,
+   light / dark: 1.54 / 1.44, 1.21 / 1.45, 1.11 / 1.27 (Limited's edge 1.64 /
+   2.38 against the card). */
+.styleFitBadge.confidenceGreat { font-size: 0.875rem; padding: 4px 14px; }
+.styleFitBadge.confidenceLikely,
+.styleFitBadge.confidenceSister { color: var(--possible-ink); background: var(--possible-bg); }
+.styleFitBadge.confidenceUncertain { color: var(--limited-ink); background: var(--limited-bg); }
+/* Phase 430: no badge carries a marker now, so an empty icon takes no room. */
+.signalIcon:empty { display: none; }
+.styleFitBadge.confidenceNeutral {
+  color: var(--calm-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--calm-line);
+}
+.styleFitBadge.confidenceWarn { color: var(--warn-ink); background: var(--warn-bg); }
+
+/* The size number now stands alone, centered — no adjacent dot or
+   second badge competing with it.
+   A later "Recommended size" reposition phase moved #sizeSubLabel above
+   #productSizeLabel in MARKUP order (not just visually), so this rule's
+   margin now reads as "tight against whatever is above it (.productName),
+   8px of breathing room before the number below it" — the same values,
+   just describing the other direction now that the order flipped. */
+.sizeSubLabel {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+/* Visual hierarchy pass (a later phase's Fix 8, explicit order):
+     1. "Recommended size" label (.sizeSubLabel) — always shown, above
+        the number in markup order too, not just visually
+     2. Size — largest, most dominant (.productSizeHeadline, unchanged)
+     3. Confidence badge — visually STRONGER than availability below it
+     4. Availability — smaller, secondary, and absent entirely when
+        there is no real stock answer to give
+     5. "Why this size? ›" — plain text link, not an icon
+     6. "Considering another size?" — compact, max two lines
+   Nothing sits between the number and the confidence badge any more.
+   Two muted notes used to (one saying nothing was adjusted, one saying
+   what moved the number); both stated something true that a shopper
+   could not act on, and "Why this size?" already answers that question
+   on request.
+   The confidence badge already gets a bigger, bolder pill via
+   .signalBadge itself; this section adds the size DIFFERENTIAL between
+   it and the (smaller, lighter) availability badge that sits below it. */
+.styleFitBadge {
+  font-size: 0.8125rem;
+  padding: 5px 14px;
+  /* Phase 464 (Dan's brief, item 2): the rating's pill ("Strong Match") never wraps inside
+     itself, at any text size; it sits on a line of its own under the size, so it has the
+     card's width. (The stock pill holds a sentence and may still wrap between words at the
+     largest text, never inside one: CSS never hyphenates here.) */
+  white-space: nowrap;
+}
+
+/* Phase 243 (scope item 3b): nothing writes to #styleFitIcon, but an
+   empty span is still a flex item, so .signalBadge's 5px gap sat before
+   the label and pushed it right (rendered: 19px of pill on the left, 14px
+   on the right, every tier). Taking the empty span out of layout centers
+   the label; vertical centering was already even (5px above and below). */
+.styleFitBadge .signalIcon:empty {
+  display: none;
+}
+
+.availabilitySignalWrap {
+  /* Real bug, live-caught: .signalWrap is display:inline-block, and
+     with nothing forcing a line break between it and the confidence
+     badge above (.trueSizeLine sits between them in markup but is
+     hidden in the common case), the two ended up sitting side by side
+     on the same line instead of availability stacking underneath, as
+     Fix 8's hierarchy requires. block + centering (this wrap has no
+     intrinsic width) restores the stacked order regardless of what's
+     hidden around it. */
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* Availability-badge redesign (a later phase's live review): the
+   confidence badge above is the one signal that should read as a
+   badge. Availability is secondary information and now looks like it —
+   small, muted inline text, the same treatment .styleAdjustmentNote
+   already uses, rather than a second pill competing with the first.
+   Overrides .signalBadge's pill chrome (background/border-radius/
+   padding sized for a badge shape) specifically for this one badge;
+   .signalBadge and .styleFitBadge are untouched, so the confidence
+   badge above keeps its pill exactly as it was. Still a real <button>
+   (click-to-reveal tooltip unchanged), it just no longer looks like one. */
+.availabilityBadge {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* "Why this size? ›" / "How Measured calculated this ›" — a real click
+   affordance (plain text + a chevron), not a detached icon. Two nested
+   <details> give the two-click-deep disclosure for free, with native
+   keyboard/accessibility support and zero new interaction code. */
+.whyThisSize {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.whyThisSize summary,
+.howCalculated summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 600;
+  list-style: none;
+}
+
+.whyThisSize summary::-webkit-details-marker,
+.howCalculated summary::-webkit-details-marker {
+  display: none;
+}
+
+.whyThisSize .chevron,
+.howCalculated .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+/* The 1.1.0 audit (known item 3, F5.8; RULEBOOK 512.14): a summary's chevron turns a quarter about its centre, which
+   makes its tall narrow box wide and brought it back onto the label's last letter ("Why 32DDD?"). Room for the turn,
+   open or shut, so the label never moves; every summary that turns one (Why, How calculated, the other brands, How do I
+   measure?, Report, More). */
+summary .chevron {
+  margin-left: 0.35em;
+}
+
+.whyThisSize[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.howCalculated[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.fitExplanation {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  text-align: left;
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+/* Phase 241 (scope item 3h): the "when it arrives" check, shown under the
+   "why" sentence only for a substitute or a hedged rating. Same type as that
+   sentence, set off by a rule on the left so it reads as a separate aside. */
+.fitCheckTip {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  text-align: left;
+  margin: 6px 0 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--rule);
+  line-height: 1.4;
+}
+
+/* Phase 286 (scope item 5b): the cross-retailer note. Phase 379 (Dan's
+   decision): one collapsed line, not a paragraph. The summary never wraps: it
+   is the first of badgeCopy.js crossRetailerNoteParts()'s forms that fits
+   (popup.js measures), and ends in an ellipsis if none would. Opened, the list
+   keeps the aside rule .fitCheckTip uses. */
+.crossRetailerNote {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  text-align: left;
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+
+.crossRetailerNote > summary {
+  cursor: pointer;
+  /* Phase 411: centred, as everything above it is. */
+  text-align: center;
+  color: var(--plum);
+  list-style: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Phase 411: larger text. Where no form of the line fits the card's width, it
+   wraps rather than ending in an ellipsis (popup.js fitCrossRetailerSummary()). */
+.crossRetailerNote > summary.crossRetailerWraps {
+  white-space: normal;
+}
+
+.crossRetailerNote > summary::-webkit-details-marker,
+.crossRetailerMore > summary::-webkit-details-marker {
+  display: none;
+}
+
+.crossRetailerNote .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.crossRetailerNote[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.crossRetailerLead,
+.crossRetailerList,
+.crossRetailerCaveat {
+  margin: 6px 0 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--rule);
+}
+
+.crossRetailerList {
+  list-style: none;
+}
+
+.crossRetailerList li + li {
+  margin-top: 4px;
+}
+
+.crossRetailerList ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding-left: 8px;
+}
+
+.crossRetailerBrand {
+  font-weight: 600;
+}
+
+.crossRetailerDetail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.crossRetailerMore > summary {
+  cursor: pointer;
+  color: var(--plum);
+  list-style: none;
+}
+
+.crossRetailerCaveat {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.howCalculated {
+  margin-top: 10px;
+  text-align: left;
+  font-size: 0.6875rem;
+}
+
+/* Fix 2 (this phase): a linear step-by-step narrative (a <dl>, not a
+   <ul> of flat bullets) — each step is a small label (dt) directly
+   above its value (dd), read top to bottom as a real sequence:
+   measurements -> base size -> this product's adjustment ->
+   recommended. */
+.calculationDetailList {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+
+.calculationDetailList dt {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.calculationDetailList dt:first-child {
+  margin-top: 0;
+}
+
+.calculationDetailList dd {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+/* The diagnostic capture affordance. Now on the always-rendered result
+   footer rather than buried inside "Why this size?", because the
+   failures most worth capturing are exactly the ones where that panel
+   never renders. Since it is no longer hidden by nesting, it has to
+   earn its place visually instead: deliberately quiet (no background,
+   no border, small, muted, centered under the primary Edit button) so
+   it reads as a support tool rather than an action anyone is being
+   asked to take. */
+.copyDiagnosticButton {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.625rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.copyDiagnosticButton:hover {
+  color: var(--ink-2);
+}
+
+/* Phase 452: developer mode only, under the developer tools: "Saved for testing"
+   and the self-checks' captures, as quiet as the buttons above them. */
+.devCaptureNote {
+  margin: 6px 0 0;
+  font-size: 0.6875rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.devCaptureList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.devCaptureList li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.devCaptureList .copyDiagnosticButton {
+  width: auto;
+  margin-top: 4px;
+}
+
+/* Fix 5: compact, max two lines by design — one true sister-size trade,
+   one same-band cup swap, each with a short, accurate reason. */
+/* This phase's Fix 7: a small, clearly secondary click-only link —
+   same visual language as .whyThisSize/.howToMeasure's own summary
+   links (plain button reset, no background/border), deliberately
+   never as prominent as the primary recommendation above it. */
+.seeNearbySizesLink {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 10px;
+  border: none;
+  border-top: 1px solid var(--line);
+  /* Phase 411: square, so the line above it runs straight (a rounded button
+     corner bent its ends). */
+  border-radius: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Phase 416: "Show me on the page". A secondary action under the stock
+   line, outlined in the rose rather than filled, so the size stays the
+   loudest thing on the card. Restates [hidden] (Phase 24's display bug). */
+.showOnPageButton {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 16px;
+  border: 1.5px solid var(--accent-text);
+  border-radius: 999px;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.showOnPageButton:hover,
+.showOnPageButton:focus-visible {
+  border-color: var(--accent-text-hover);
+  color: var(--accent-text-hover);
+}
+
+.showOnPageButton[hidden] {
+  display: none;
+}
+
+.seeNearbySizesLink .chevron {
+  display: inline-block;
+}
+
+/* Phase 237 (scope item 3c): the size override. The line under a chosen
+   size that keeps the calculated one on screen is the same muted register
+   as .sizeSub, deliberately quieter than the headline it qualifies. The
+   picker opens from a link styled exactly like "See nearby sizes" (it reuses
+   .seeNearbySizesLink). Both flex containers restate [hidden], because a
+   display rule defeats the attribute (Phase 24's .productLoading bug). */
+.calculatedSizeLine {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+/* Phase 318: the hint for "Choose a different size". Smaller and quieter
+   than the link it explains. Phase 379: the first line inside the picker,
+   behind the click, across its whole width. */
+.chooseSizeHint {
+  flex-basis: 100%;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+  margin: 0 8px;
+}
+
+.linkButton {
+  display: inline;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--accent-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  color: var(--accent-text-hover);
+}
+
+.sizeOverridePicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sizeOverrideField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sizeOverridePicker[hidden],
+.sizeOverrideField[hidden] {
+  display: none;
+}
+
+.sizeOverrideField select {
+  font-size: 0.8125rem;
+  padding: 5px 6px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--ink);
+}
+
+.sizeOverrideApply {
+  padding: 7px 12px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sizeOverrideApply:hover {
+  background: var(--accent-fill-hover);
+}
+
+.considerAnotherSize {
+  margin-top: 10px;
+  text-align: left;
+}
+
+.considerAnotherSizeLabel {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 6px;
+}
+
+.alternateSizeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.6875rem;
+}
+
+.alternateSizeList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.altSizeLabel {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.altSizeReason {
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Availability — its own vocabulary, intentionally never reusing the
+   confidence colors/classes above so it can never be misread as a
+   third confidence tier riding alongside Style fit. Redesign phase:
+   color-only now (no background fill) — the pill shape carried the
+   severity before; small muted text carries it through color alone. */
+.availabilityBadge.availGood { color: var(--good); }
+.availabilityBadge.availBad { color: var(--danger); }
+.availabilityBadge.availNeutral { color: var(--muted); }
+/* Phase 53: the low-stock state, which had a documented class name (see the
+   legend comment above) but no rule, so it would have rendered unstyled. */
+/* Phase 418 (Dan's decision 4): low stock is still in stock, so not the amber
+   caution look; the red stays for a real problem (sold out, nothing close). */
+.availabilityBadge.availWarn { color: var(--ink-2); }
+/* Confirmed live, this phase: availabilityInfo() has no code path left
+   that returns 'availSwap'. An earlier phase ("This size is in stock")
+   merged 'exact'/'substituted'/'approximate' into ONE label and class
+   (availGood) because the substitution's own reasoning already lives in
+   the "why" sentence, not in this badge — see badgeCopy.js's own Fix 3
+   comment on availabilityInfo(). availSwap is dead, not merely
+   undocumented; the color-mapping comment above popup.css's badge
+   section still names it and is stale. No rule is added for it here —
+   inventing one would misrepresent it as a live, reachable state, which
+   src/badgeCopy.test.js's exhaustive-cases check would not catch
+   because nothing ever constructs it. */
+
+/* One-sentence popover — capped at two lines by design; if it needs
+   more room than that, the content itself is wrong, not the CSS. */
+.popover {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 6px;
+  width: 12.5rem;
+  padding: 8px 10px;
+  background: var(--popover-bg);
+  color: var(--popover-ink);
+  font-size: 0.6875rem;
+  font-weight: normal;
+  line-height: 1.4;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px var(--popover-shadow);
+  text-align: left;
+}
+
+/* Fix 4: the confidence badge's popover is a fixed, compact LEGEND
+   (all four tiers, one short phrase each) rather than a single
+   sentence — wider than the default .popover to hold four rows
+   cleanly, still capped so it never turns into a wall of text. */
+.confidenceLegend {
+  width: 13.75rem;
+  padding: 4px 0;
+}
+
+.confidenceLegendRow {
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--popover-rule);
+}
+
+.confidenceLegendRow:first-child {
+  border-top: none;
+}
+
+.confidenceLegendTier {
+  flex: 0 0 auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.confidenceLegendPhrase {
+  color: var(--popover-muted);
+}
+
+.confidenceLegendRow--current .confidenceLegendTier {
+  color: var(--popover-current);
+}
+
+/* First-time-use affordance (Fix 3): a brief pulse drawing attention
+   to the fact that a badge is interactive, before it settles to the
+   static icon — shown once per install via a chrome.storage.local
+   flag (see popup.js's BADGE_HINT_SEEN_KEY), removed on first
+   interaction with ANY badge, not per-badge. */
+@keyframes signalHintPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(192, 104, 122, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(192, 104, 122, 0); }
+}
+
+.signalBadge--hint {
+  animation: signalHintPulse 1.4s ease-in-out 3;
+}
+
+/* A small, muted note that never occupies the confidence badge's own
+   slot or color vocabulary. The element this class was named for
+   (#styleAdjustmentNote) is gone; the class is kept because
+   #stockStatusNote still uses it, and renaming it would be churn. */
+.styleAdjustmentNote {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+/* Phase 22 Fix 2: the honest loading line. Deliberately quiet and
+   non-alarming — this is normal work in progress, not an error — but
+   always present, because a blank panel reads as a broken extension.
+
+   Phase 23 Fix 3: live testing found the text alone was still almost
+   mistaken for the extension being broken, because a static line of
+   italic text doesn't look meaningfully different from any other line
+   of text. A small animated spinner sits in front of it now — the
+   point is that it is unmistakably "something is happening" at a
+   glance, not that it is elaborate. Purely visual: no change to the
+   popup-lifecycle logic that decides WHEN this shows. */
+.productLoading {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 16px;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.productLoading::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--spinner-track);
+  border-top-color: var(--accent);
+  animation: measuredSpin 0.7s linear infinite;
+}
+
+@keyframes measuredSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Respect a system-level preference for less motion: the indicator
+   still reads as active, it just pulses instead of spinning. */
+@media (prefers-reduced-motion: reduce) {
+  .productLoading::before {
+    animation: measuredLoadingPulse 1.4s ease-in-out infinite;
+    border-top-color: var(--spinner-track);
+    background: var(--accent-fill);
+  }
+  @keyframes measuredLoadingPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+}
+
+.productNote {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+/* Phase 312: a set's pieces, one link per line under the note. */
+.productNoteLink {
+  display: block;
+  margin-top: 6px;
+}
+
+.productNoteLink a {
+  color: var(--ink-link);
+  font-weight: 600;
+}
+
+/* Once a product match is showing, the base measurement result steps
+   back into a small reference line instead of competing for attention
+   with the product-specific recommendation above it. */
+.baseSizeCaption {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 2px;
+}
+
+.has-product-match #baseResult .sizeLabel {
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+.has-product-match #baseResult .sizeSub {
+  margin: 2px 0 16px;
+}
+
+/* --- How-to-measure aid --- */
+
+.howToMeasure {
+  font-size: 0.75rem;
+  margin-bottom: 16px;
+}
+
+.howToMeasure summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 600;
+  list-style: none;
+}
+
+.howToMeasure summary::-webkit-details-marker {
+  display: none;
+}
+
+.howToMeasure .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.howToMeasure[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.howToMeasure p {
+  color: var(--ink-2);
+  margin: 8px 0 0;
+}
+
+/* Part 1: a simple two-option unit toggle — visually a single
+   segmented control, not two separate-looking buttons, so it reads as
+   "pick one of these two" rather than two independent actions. */
+.unitToggle {
+  display: flex;
+  margin-bottom: 16px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.unitToggleOption {
+  flex: 1;
+  margin: 0;
+  padding: 7px 0;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--card);
+}
+
+.unitToggleOption:first-child {
+  border-right: 1px solid var(--field-line);
+}
+
+.unitToggleOption input {
+  /* Native radio hidden — the label itself is the visible control,
+     styled by whether its own input is checked. */
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.unitToggleOption:has(input:checked) {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.unitToggleOption:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* --- Save confirmation (Part 1) --- */
+
+.saveConfirmationHeadline {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+.saveConfirmationDetail {
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--ink-2);
+  margin: 10px 0 0;
+}
+
+.saveConfirmationPurpose {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+  margin: 8px 0 20px;
+}
+
+#continueButton {
+  display: block;
+  width: 100%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+#continueButton:hover {
+  background: var(--accent-fill-hover);
+}
+
+/* --- Garment-type breakdown (Part 3, a later phase: relocated here
+   from the per-product recommendation card — see popup.html's own
+   comment on #garmentBreakdownDetails for why). Deliberately styled as
+   a muted, secondary reference, never a confidence-implying badge or
+   positive/green color that could read as retailer-verified. --- */
+
+.garmentBreakdown {
+  margin-top: 16px;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.garmentBreakdown summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.garmentBreakdownCaveat {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: var(--tint);
+  border-radius: 8px;
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.garmentBreakdown ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+
+.garmentBreakdown li {
+  margin-top: 6px;
+}
+
+.garmentRowNote {
+  color: var(--muted);
+}
+
+/* --- Bra terms glossary (Phase 244, scope item 3i): reference text at the
+   bottom of the card. The link is the quietest thing on the card: muted
+   gray, not the pink accent the result's own links use, and smaller than
+   them, so it never competes with the recommendation. Opens in place and
+   only below itself. --- */
+
+/* --- "How to use" (Phase 406): the step-by-step guide for this browser.
+   At the foot of the card it is exactly as quiet as "Bra terms" under it; on
+   the first-open form it is one plain line above everything else. --- */
+
+.howToUse {
+  margin: 14px 0 0;
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.howToUse a {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.howToUse + .braTerms {
+  margin-top: 6px;
+}
+
+.firstOpenHelp {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.firstOpenHelp a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.braTerms {
+  margin-top: 14px;
+  font-size: 0.6875rem;
+  text-align: left;
+}
+
+.braTerms summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+  list-style: none;
+}
+
+.braTerms summary::-webkit-details-marker {
+  display: none;
+}
+
+.braTerms .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.braTerms[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.braTermsList {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+
+.braTermsList dt {
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.braTermsList dt:first-child {
+  margin-top: 0;
+}
+
+.braTermsList dd {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.braTermsHeading {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+
+/* --- Form --- */
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.hint {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: normal;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+input {
+  font-size: 0.875rem;
+  padding: 8px 10px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* Phase 411: placeholders in the faint grey (3.30:1 light, 3.63:1 dark), set apart
+   from what she types. */
+input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.errorText {
+  color: var(--danger);
+  font-size: 0.75rem;
+  margin: 10px 0 0;
+}
+
+/* Phase 508 (SU-2, RULEBOOK 497.11): waist and hips in their own group under her two measurements, drawn by
+   popup.js only with the swimUnderwear flag on (src/featureFlags.js), from the declared list. */
+.optionalMeasurements {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.optionalMeasurements legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Phase 508 (SU-2, RULEBOOK 497.10): the inline "Add your hips" piece (src/addHipsPiece.js), drawn on no card yet;
+   SU-8 places it. In the form's own look: its box as the form's boxes, its button as Save measurements. */
+.addHipsPiece {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.addHipsHeading {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.addHipsLine,
+.addHipsNote {
+  margin: 0;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.addHipsField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+/* Phase 512: the box keeps room for its whole example ("e.g. 102.9") at every text size; on a narrow card at the
+   largest text the row wraps rather than cutting it (audits/card-ux-screens.js, the app's iPad popover). */
+.addHipsField input {
+  flex: 1 1 0;
+  min-width: calc(10ch + 2em);
+}
+
+.addHipsUnit {
+  font-weight: normal;
+  color: var(--muted);
+}
+
+/* Phase 512 (SU-8, RULEBOOK 512.4): a set with a picker for each piece: "Top" and "Bottom" side by side, each with its
+   size, under "Recommended sizes"; they stack only where the card is too narrow for both. Drawn only with the flag on. */
+.garmentSetSizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 28px;
+}
+
+.garmentSetPiece {
+  text-align: center;
+}
+
+.garmentSetPiece p {
+  margin: 0;
+}
+
+/* Phase 460: the size she wears now, optional: one row under her two measurements. */
+.wearNowField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.wearNowField[hidden] {
+  display: none;
+}
+
+.wearNowField legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.wearNowOptional {
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.wearNowField select {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.8125rem;
+  padding: 6px 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--ink);
+}
+
+.wearNowField select:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Phase 460: under her size, the size she wears now and, after six months, when she measured. */
+.wearNowLine,
+.measuredAgeLine {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: -8px 0 12px;
+}
+
+.measuredAgeLine .linkButton {
+  margin-left: 2px;
+}
+
+/* --- Buttons --- */
+
+.formActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button {
+  font-size: 0.8125rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: none;
+}
+
+button[type="submit"] {
+  flex: 1;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+button[type="submit"]:hover {
+  background: var(--accent-fill-hover);
+}
+
+#cancelButton {
+  background: transparent;
+  border: 1px solid var(--field-line);
+  color: var(--ink);
+}
+
+#cancelButton:hover {
+  background: var(--tint-hover);
+}
+
+#editButton {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--accent-text);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 16px;
+  padding: 0;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+#editButton:hover {
+  color: var(--accent-text-hover);
+}
+
+/* Phase 411: "How do I measure?", a drawing and a sentence for each
+   measurement. The drawing is lines in the card's own colours: the body's
+   sides and the bust in the muted line colour (3.26:1 light, 3.82:1 dark, AA
+   for graphics), the tape in the rose, its far side dashed. */
+.measureStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.howToMeasure .measureStep p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.measureFigure {
+  flex: 0 0 auto;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.measureFigureBody,
+.measureFigureBust,
+.measureFigureTape,
+.measureFigureTapeBack {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phase 415: the torso's finer lines (Dan's decision 8, the new drawing). */
+.measureFigureBody { stroke: var(--figure-line); stroke-width: 1.6; }
+.measureFigureBust { stroke: var(--figure-line); stroke-width: 1.4; }
+.measureFigureTape { stroke: var(--accent); stroke-width: 3; }
+.measureFigureTapeBack { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; }
+
+/* Phase 384: "Report a wrong size", muted like "Bra terms": a way to tell
+   Measured, never part of the answer above it. */
+.reportWrongSize {
+  margin-top: 12px;
+  font-size: 0.6875rem;
+  text-align: left;
+}
+
+.reportWrongSize summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+  list-style: none;
+}
+
+.reportWrongSize summary::-webkit-details-marker {
+  display: none;
+}
+
+.reportWrongSize .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.reportWrongSize[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.reportWrongSizeLead {
+  margin: 8px 0 6px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.reportIncludeMeasurements {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* Phase 416: the size pill's setting, under More, as the report's checkbox. */
+.sizePillSetting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.sizePillSetting[hidden] {
+  display: none;
+}
+
+.sizePillHint {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.reportWrongSizeLink {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.reportWrongSizeLink:hover {
+  color: var(--accent-text-hover);
+}
+
+/* Phase 384: "Delete my saved data", on the edit screen: quiet until pressed,
+   then plainly a warning until the second press or a few seconds pass. */
+.deleteDataButton {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  text-decoration: underline;
+  text-align: center;
+  cursor: pointer;
+}
+
+.deleteDataButton.deleteDataArmed {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Phase 384: where her data stays, said once on the measurement form. */
+.privacyLine {
+  margin: 12px 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* --- Phase 411 (Dan and Caitlin's real-device testing, 2026-10-09): a simpler
+   card. Everything below is presentation; no size, rating or stock changes. --- */
+
+/* One of everything: the base size once. On a product card the base result
+   block steps aside; where her base size differs from the size shown, it is
+   one small line under the size (#baseSizeLine). Its text stays in the page,
+   which the "Report a wrong size" email reads. */
+.has-product-match #baseResult {
+  display: none;
+}
+
+/* Phase 411's fresh-eyes check: with the base result gone, the card's own rule
+   under "Choose a different size" and the "More" row's made an empty band of two
+   lines. On a product card the "More" row's line is the one. */
+.has-product-match #productMatch {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.baseSizeLine {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: -4px 0 8px;
+}
+
+/* Phase 418 (Dan's decision 5, and his note of 2026-10-11): her sister size,
+   one line in the card space "Choose a different size" had (now under More), the
+   same box as that link (.seeNearbySizesLink: its margin, its rule above, its
+   size), so the card is no taller; plain words, not a link. */
+.sisterSizeLine {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: normal;
+  text-align: center;
+}
+
+/* The rating in plain words, under the badge; a tap opens the legend as the
+   badge does. */
+.ratingReason {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* "More": one quiet row at the foot of the card, opening in place. Each item
+   keeps its own look from before (the card's actions in rose, "Report a wrong
+   size", "Bra terms" and "How to use" in muted grey, Phase 244's rule), each on
+   its own line, evenly spaced. */
+.moreRow {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+#formView:not([hidden]) ~ .moreRow {
+  margin-top: 16px;
+}
+
+.moreRow > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  list-style: none;
+}
+
+.moreRow > summary::-webkit-details-marker {
+  display: none;
+}
+
+.moreRow > summary .chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.moreRow[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+
+.moreList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.moreList > .seeNearbySizesLink,
+.moreList > .sizeOverridePicker,
+.moreList > #editButton,
+.moreList > .reportWrongSize,
+.moreList > .braTerms,
+.moreList > .howToUse,
+.moreList > .sizePillSetting,
+.moreList > .considerAnotherSize {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.moreList > .considerAnotherSize {
+  text-align: left;
+}
+
+/* Keyboard focus, visible on every control in both themes. */
+.popupBody :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ===========================================================================
+   Phase 469 (Dan, 2026-11-04): Saved bras. "Saved" on the title's row and Save on the
+   name's row add no height: each reaches past its row with negative margins, so its tap
+   area stays large. The list opens in place: the class hides the card's sections without
+   touching their hidden, which the Shop tab's size bar reads.
+   =========================================================================== */
+/* Phase 503 (Dan, ANSWERS_503_FINAL.md): the row wraps when "Measured Size" and "Saved" don't both fit, so "Saved" drops
+   under the heading instead of running past the card's edge (the app's iPad popover is a fixed 320 px, its text grows).
+   Where both fit, as everywhere at the default size, nothing moves. */
+.cardTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.cardTitleRow h1 {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.savedListLink {
+  flex: none;
+  width: auto;
+  margin: -8px -10px -8px 0;
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.savedListLink:hover {
+  color: var(--accent-text-hover);
+}
+
+#resultView {
+  position: relative;
+}
+
+/* Phase 503 (Dan, ANSWERS_503_ROUND3.md, 2026-11-15): Save moves to the card's top row, at the left, so the product name
+   has the card's full width and sits centered (it no longer keeps room beside it). On a computer the top row is the
+   title's, with no room for Save beside "Measured Size" and "Saved", so Save takes a short row of its own above the name,
+   at the left; in the phone sheets (below) it sits at the left of the row "Saved" is in, adding no height. The same
+   control: its words, heart, states and label are unchanged.
+   The app's Shop card (data-app; Dan, ANSWERS_503_APPCARD.md) shows "Measured Size" and "Saved" in its top row as a
+   computer does, so it takes these rules too: Save in a short row of its own above the centered name. */
+.saveBraButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 2px -6px;
+  padding: 6px;
+  width: auto;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.saveBraButton:hover {
+  color: var(--accent-text-hover);
+}
+
+.saveBraHeart {
+  fill: none;
+  flex: none;
+}
+
+.saveBraButton.isSaved .saveBraHeart {
+  fill: currentColor;
+}
+
+.saveBraError,
+.saveBraLimit p {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  color: var(--ink);
+}
+
+.saveBraLimit {
+  margin: 0 0 10px;
+}
+
+.saveBraLimitYes {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-fill);
+  color: var(--card);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveBraLimitYes:hover {
+  background: var(--accent-fill-hover);
+}
+
+body.showingSaved #resultView,
+body.showingSaved #saveConfirmation,
+body.showingSaved #formView,
+body.showingSaved .moreRow,
+body.showingFit #resultView,
+body.showingFit #saveConfirmation,
+body.showingFit #formView,
+body.showingFit .moreRow,
+body.showingShape #resultView,
+body.showingShape #saveConfirmation,
+body.showingShape #formView,
+body.showingShape .moreRow,
+body.showingWhere #resultView,
+body.showingWhere #saveConfirmation,
+body.showingWhere #formView,
+body.showingWhere .moreRow {
+  display: none;
+}
+
+body.showingSaved .savedListLink,
+body.showingFit .savedListLink,
+body.showingShape .savedListLink,
+body.showingWhere .savedListLink {
+  visibility: hidden;
+}
+
+/* ===========================================================================
+   Phase 503 (UX-5, RULEBOOK 497.6): "Where it works", away from a listing. The line under her size, in
+   the size's own small muted words, its link the card's link; the list opens in place as Saved does.
+   =========================================================================== */
+.whereItWorksLine {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: -8px 0 12px;
+}
+
+.whereItWorksLink {
+  white-space: nowrap;
+}
+
+/* "‹ Back" on one line at the largest text, the heading wrapping beside it. */
+#whereView .savedBackButton {
+  flex: none;
+  white-space: nowrap;
+}
+
+.whereNames {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+/* The field the card's full width, in the popup's own font (Dan, ANSWERS_503.md), so "Find your store" shows whole. */
+.whereSearch {
+  margin: 0 0 10px;
+}
+
+.whereSearch input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.whereNoMatch {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.whereList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.whereRow {
+  border-top: 1px solid var(--line);
+}
+
+.whereOpen {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.whereOpen:hover .whereName {
+  color: var(--accent-text-hover);
+}
+
+.whereName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.whereKind {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Phase 470: "How should it fit?". */
+.fitGuideLink {
+  display: block;
+  width: auto;
+  margin: 8px 0;
+  text-align: left;
+}
+
+/* Dan's addendum: choosing a shape confirms itself. Reduce Motion: just the change. */
+.shapeChosenBig::before {
+  content: "\2713\00a0";
+  content: "\2713\00a0" / "";
+}
+
+.shapeSavedLine {
+  margin: 4px 0 10px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+.shapeJustChosen,
+.shapeSavedLine {
+  animation: shapeChosenIn 0.28s ease-out;
+}
+
+@keyframes shapeChosenIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shapeJustChosen,
+  .shapeSavedLine {
+    animation: none;
+  }
+}
+
+/* The app's Shop card only: a row of its own, above More. */
+.fitGuideCardRow {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-align: center;
+}
+
+.fitGuideCardRow:hover {
+  color: var(--accent-text-hover);
+}
+
+.fitGuideCardRow[hidden] {
+  display: none;
+}
+
+.fitLine {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.fitNote {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.fitNote .linkButton {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.fitSign {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fitSignWords {
+  flex: 1;
+  min-width: 0;
+}
+
+.fitMark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phase 470: the shape guide's icons, soft shapes in the card's own palette. */
+.guideArt {
+  display: block;
+}
+
+.guideTile { fill: var(--guide-tile); }
+.guidePart.form { fill: var(--guide-form); }
+.guidePart.form2 { fill: var(--guide-form2); }
+
+.guidePart.gapLine {
+  fill: none;
+  stroke: var(--guide-form2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phase 470: the Breast shape guide. */
+.shapeRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.shapeNotSure {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.shapeIcon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+.shapeIcon.big {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 8px;
+}
+
+.shapeRowWords {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.shapeRowName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.shapeRowDesc {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.shapeChosen {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.shapeChosenBig {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.shapeCardName {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.shapeListHeading {
+  margin: 8px 0 2px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.shapeTip {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.styleCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.styleCard {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.styleWhy {
+  margin: 2px 0 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.softBox {
+  margin-top: 10px;
+  padding: 2px 10px 8px;
+  border-radius: 10px;
+  background: var(--guide-tile);
+}
+
+.softBox .shapeListHeading {
+  margin-top: 6px;
+}
+
+.softBox p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.shapeChooseButton,
+.shapeClearButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shapeChooseButton {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border: none;
+}
+
+.shapeClearButton {
+  background: none;
+  color: var(--accent-text);
+  border: 1px solid var(--line);
+}
+
+.fitSign h3 {
+  margin: 0 0 3px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.fitSign p {
+  margin: 0 0 2px;
+  font-size: 0.75rem;
+  color: var(--ink);
+}
+
+.fitSign .fitLabel {
+  color: var(--muted);
+}
+
+.savedHowItFit {
+  flex-basis: 100%;
+  margin-top: 4px;
+}
+
+.savedHowItFit summary {
+  text-align: left;
+}
+
+.savedHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.savedHeading h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.savedBackButton {
+  width: auto;
+  margin: -8px 0 -8px -8px;
+  padding: 8px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.savedPrivateLine,
+.savedCouldNotOpen,
+.savedEmpty,
+.savedUnderList,
+.savedWhereLine {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.savedCouldNotOpen,
+.savedEmpty {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.savedList {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.savedRow {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.savedOpen {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.savedPhoto {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 70px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--line);
+  color: var(--muted);
+}
+
+.savedPhoto svg {
+  width: 32px;
+  height: 22px;
+}
+
+.savedPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.savedDetails {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.savedTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.savedStore,
+.savedReason,
+.savedDate,
+.savedOlder {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.savedDate {
+  color: var(--ink);
+}
+
+.savedSizeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 2px 0;
+}
+
+.savedSize {
+  font-size: 0.8125rem;
+}
+
+.savedSizeLabel {
+  font-weight: 700;
+}
+
+.savedBadge.signalBadge {
+  cursor: default;
+}
+
+.savedRemove {
+  display: block;
+  margin: 6px 0 0 66px;
+  padding: 2px 0;
+}
+
+.savedClearButton.savedClearArmed {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Phase 397: Safari. src/browserCompat.js marks the page's root element in
+   Safari only (Chrome's popup is never marked, so none of this applies there).
+   In Safari the page's own background must reach every edge of the popover or
+   sheet, or Safari's material shows round the card (Apple, WWDC21 "Meet Safari
+   Web Extensions on iOS"). */
+html[data-browser="safari"] {
+  background: var(--page);
+}
+
+/* On iPhone the popup is a sheet the full width of the phone, 375 to 430 px
+   upright and wider on its side: the card fills it, up to a readable width,
+   clear of the home indicator. Fields are 16 px so that iOS does not zoom
+   the sheet when one is tapped (it zooms into any field set smaller).
+   Phase 402: Firefox for Android opens the popup full screen, the phone's
+   width, and is marked the same way; these rules serve it unchanged. */
+html[data-sheet="phone"] .popupBody {
+  width: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-sheet="phone"] input,
+html[data-sheet="phone"] select {
+  font-size: max(16px, 1rem);
+}
+
+/* "Measured Size" once per platform: Safari's sheet on iPhone, its sheet on
+   iPad in a narrow window, and Firefox for Android's full-screen popup each
+   title it already, so the card's heading would say it twice (the brief;
+   docs/archive/phase401-ipad-qa and phase404-qa show both titles). Chrome's
+   popup, Firefox on a computer, the iPad's popover and the app's Shop tab have
+   no title of their own, so the heading stays. */
+/* Phase 469: Safari's sheet has no title row, so "Saved" lies in the card's top padding, at the right: no added height. */
+/* Phase 503 (UX-5): the padding grows with the text. "Saved" is sized in rem and the padding was 24 px, so at
+   the largest text (a 32 px root) the link reached 42 px down and sat over the card's first line: Save, the
+   note's first line, the form's first help line. 1.25rem + 4px is 24 px at the default size, so nothing moves
+   there, and 44 px at the largest, clear of the link's 42. */
+html[data-sheet="phone"]:not([data-app]) .card {
+  position: relative;
+  padding-top: max(24px, calc(1.25rem + 4px));
+}
+
+html[data-sheet="phone"]:not([data-app]) .cardTitleRow {
+  position: absolute;
+  top: 2px;
+  right: 20px;
+  margin: 0;
+}
+html[data-sheet="phone"]:not([data-app]) h1 {
+  display: none;
+}
+
+/* Phase 503 (Dan, ANSWERS_503_ROUND3.md): Save at the left of the same row, in the card's top padding: no added height.
+   Its text level with "Saved"'s (top -4px with its 6 px padding; "Saved" is 2px with -8px margins and 8 px padding).
+   #resultView stops being Save's frame here (nothing else is laid against it), so Save is placed in the card. */
+html[data-sheet="phone"]:not([data-app]) #resultView {
+  position: static;
+}
+
+html[data-sheet="phone"]:not([data-app]) .saveBraButton {
+  position: absolute;
+  top: -4px;
+  left: 18px;
+  z-index: 1;
+  margin: 0;
+}
+
+/* Phase 513 (SU-10; Dan, 2026-11-17; RULEBOOK 512.12): with the swimUnderwear flag on (popup.js marks the page
+   data-swim-underwear; the Shop tab is always Safari's, src/browserCompat.js), the app's Shop card has no "Measured Size" heading, which repeats the app's name, and Save and
+   "Saved" share the top line, Save at the left and "Saved" at the right, as Safari's sheets have them (above): in the
+   card's top padding, no added height. The browser popup keeps its heading; with the flag off nothing here applies. */
+html[data-browser="safari"][data-app][data-swim-underwear] .card {
+  position: relative;
+  padding-top: max(24px, calc(1.25rem + 4px));
+}
+
+html[data-browser="safari"][data-app][data-swim-underwear] .cardTitleRow {
+  position: absolute;
+  top: 2px;
+  right: 20px;
+  margin: 0;
+}
+
+html[data-browser="safari"][data-app][data-swim-underwear] h1 {
+  display: none;
+}
+
+html[data-browser="safari"][data-app][data-swim-underwear] #resultView {
+  position: static;
+}
+
+html[data-browser="safari"][data-app][data-swim-underwear] .saveBraButton {
+  position: absolute;
+  top: -4px;
+  left: 18px;
+  z-index: 1;
+  margin: 0;
+}
+
+/* Phase 401: iPad. src/browserCompat.js marks the page data-device="ipad" in
+   Safari on an iPad. While Safari's window is a regular width the popup is a
+   popover sized to its content, so the page is laid out exactly as wide as the
+   300 px card and none of this applies: the card as on a Mac, the page's
+   colour to the popover's edges (above). When the window is compact (Split
+   View, Slide Over, a narrow window) the popup is a sheet as wide as the
+   window, 320 px and up, and the card fills it as on an iPhone. The width
+   decides, not a guess at the presentation, since the same iPad shows both. */
+@media (min-width: 301px) {
+  html[data-device="ipad"] .popupBody {
+    width: auto;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html[data-device="ipad"] input,
+  html[data-device="ipad"] select {
+    font-size: max(16px, 1rem);
+  }
+
+  /* Phase 469: Safari's sheet has no title row, so "Saved" lies in the card's top padding, at the right: no added height. */
+  html[data-device="ipad"]:not([data-app]) .card {
+    position: relative;
+    /* Phase 503: as on iPhone (above), the padding grows with the text, so "Saved" stays clear of the first line. */
+    padding-top: max(24px, calc(1.25rem + 4px));
+  }
+
+  html[data-device="ipad"]:not([data-app]) .cardTitleRow {
+    position: absolute;
+    top: 2px;
+    right: 20px;
+    margin: 0;
+  }
+  html[data-device="ipad"]:not([data-app]) h1 {
+    display: none;
+  }
+
+  /* Phase 503: as on iPhone (above), Save at the left of the row "Saved" is in. */
+  html[data-device="ipad"]:not([data-app]) #resultView {
+    position: static;
+  }
+
+  html[data-device="ipad"]:not([data-app]) .saveBraButton {
+    position: absolute;
+    top: -4px;
+    left: 18px;
+    z-index: 1;
+    margin: 0;
+  }
+}
