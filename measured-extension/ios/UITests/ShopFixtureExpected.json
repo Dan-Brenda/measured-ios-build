@@ -1,0 +1,127 @@
+{
+ "_comment": "Phase 400 (regenerated in Phases 411, 418, 430, 431, 433, 442 and 448): the extension's cards for the saved Amazon page the Shop tab UI test loads (ios/UITests/ShopUITests.swift), as the retailer benchmark recorded them through the real extension. ios/ios.test.js checks they are still that file's. Phase 412: \"bars\", the size bar read from each of those cards with ios/shop/size-bar.js (audits/shop-bridge-replay.js --bar), which the UI test checks the bar shows. Phase 433 (the final audit's N12): the bar no longer repeats the stock line where the reason already says \"in stock here\", so each bar's stock is empty (ios/shop/size-bar.js). Phase 442: the sister line is recorded by its full form (benchmark/lib/harness.js readCardInPage()), which is the same on the iPhone sheet and the iPad popover; the form it fits on screen depends on the width. Phase 448: the badge's words under Best Match are \"Your size, on this listing\", so the bar shows the stock line again (\"This size is in stock\"); no sister line on the card. Phase 461 (the 1.0.5 release, after build 97's run): rebuilt from the release's own run; only \"why\" changed (the full-coverage style note of Phases 459 and 460, \"... so your size doesn't change.\"), the bars unchanged.",
+ "listing": "amazon-B00DS4V7HU",
+ "url": "https://www.amazon.com/dp/B00DS4V7HU?th=1&psc=1",
+ "results": "benchmark/results/p461-final.json.gz",
+ "cards": {
+  "30/35": {
+   "visible": [
+    [
+     "productName",
+     "Wacoal Women's Basic Beauty T-Shirt Bra, 853192"
+    ],
+    [
+     "sizeSubLabel",
+     "RECOMMENDED SIZE"
+    ],
+    [
+     "productSizeLabel",
+     "30DD"
+    ],
+    [
+     "styleFitSignalWrap",
+     "Best Match Your size, on this listing"
+    ],
+    [
+     "availabilitySignalWrap",
+     "✓ This size is in stock"
+    ],
+    [
+     "whyThisSizeDetails",
+     "Why 30DD? ›"
+    ]
+   ],
+   "crossRetailer": null,
+   "tip": null,
+   "why": "A full-coverage cup covers more of the breast, which changes coverage, not how much it holds, so your size doesn't change."
+  },
+  "32/38": {
+   "visible": [
+    [
+     "productName",
+     "Wacoal Women's Basic Beauty T-Shirt Bra, 853192"
+    ],
+    [
+     "sizeSubLabel",
+     "RECOMMENDED SIZE"
+    ],
+    [
+     "productSizeLabel",
+     "32DDD"
+    ],
+    [
+     "styleFitSignalWrap",
+     "Best Match Your size, on this listing"
+    ],
+    [
+     "availabilitySignalWrap",
+     "✓ This size is in stock"
+    ],
+    [
+     "whyThisSizeDetails",
+     "Why 32DDD? ›"
+    ]
+   ],
+   "crossRetailer": null,
+   "tip": null,
+   "why": "A full-coverage cup covers more of the breast, which changes coverage, not how much it holds, so your size doesn't change."
+  },
+  "36/42": {
+   "visible": [
+    [
+     "productName",
+     "Wacoal Women's Basic Beauty T-Shirt Bra, 853192"
+    ],
+    [
+     "sizeSubLabel",
+     "RECOMMENDED SIZE"
+    ],
+    [
+     "productSizeLabel",
+     "36DDD"
+    ],
+    [
+     "styleFitSignalWrap",
+     "Best Match Your size, on this listing"
+    ],
+    [
+     "availabilitySignalWrap",
+     "✓ This size is in stock"
+    ],
+    [
+     "whyThisSizeDetails",
+     "Why 36DDD? ›"
+    ]
+   ],
+   "crossRetailer": null,
+   "tip": null,
+   "why": "A full-coverage cup covers more of the breast, which changes coverage, not how much it holds, so your size doesn't change."
+  }
+ },
+ "bars": {
+  "30/35": {
+   "caption": "Recommended size",
+   "size": "30DD",
+   "yours": "",
+   "badge": "Best Match",
+   "reason": "Your size, on this listing",
+   "stock": "This size is in stock"
+  },
+  "32/38": {
+   "caption": "Recommended size",
+   "size": "32DDD",
+   "yours": "",
+   "badge": "Best Match",
+   "reason": "Your size, on this listing",
+   "stock": "This size is in stock"
+  },
+  "36/42": {
+   "caption": "Recommended size",
+   "size": "36DDD",
+   "yours": "",
+   "badge": "Best Match",
+   "reason": "Your size, on this listing",
+   "stock": "This size is in stock"
+  }
+ }
+}

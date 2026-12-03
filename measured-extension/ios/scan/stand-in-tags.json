@@ -1,0 +1,23 @@
+{
+ "about": "Phase 485: the UI tests' stand-in for the camera (-scanStandIn <name>, Debug builds only, staged as ShopTest/scan-tags.json). Each tag's lines as a reader returns them, from the parsing table (ios/scan/parsing-table.js). Text only: no picture. Phase 513: the beta- tags, made-up text for the Beta (swim and underwear, the flag on).",
+ "tags": {
+  "best-match": ["Wacoal", "32DDD", "UNDERWIRE BRA"],
+  "sister": ["Wacoal", "34DD", "BRA"],
+  "another": ["Wacoal", "36D"],
+  "uk": ["FREYA", "UK 32E", "EU 70F · FR 85F"],
+  "unknown-brand": ["Jezebel", "32DDD"],
+  "style-question": ["ThirdLove", "M", "BRA"],
+  "sizes-disagree": ["PANACHE", "34DD", "UK 34E"],
+  "two-brands": ["Bali", "Maidenform", "36C"],
+  "not-a-bra": ["GapBody", "Cotton Rib Thong", "X-Large"],
+  "swim-top": ["FASHION SWIM TOP", "XXS (00)"],
+  "is-it-a-bra": ["OLD NAVY", "M"],
+  "set": ["MARILYN MONROE", "PUSH-UP BRA & TANGA SET", "34C/M"],
+  "half-read": ["J5897S2", "MADE IN CHINA", "38D"],
+  "nothing": ["MARSHALLS", "COMPARE AT $30.00", "$12.99"],
+  "beta-underwear": ["Maidenform", "Hipster", "M"],
+  "beta-question": ["Felina", "M"],
+  "beta-no-chart": ["LAURA ASHLEY", "COTTON PANTIES", "M"],
+  "beta-not-sized": ["OLD NAVY", "Leggings", "M"]
+ }
+}

@@ -1,0 +1,249 @@
+{
+  "_comment": "Each style tag maps to a fit note and a cup adjustment. cupShift is in cup-letter steps: -1 means 'consider sizing down one cup letter from the calculated size', +1 means the opposite. EVERY non-zero value this table once carried has now been audited (Phase 57) and none survived: see STYLE_CUP_SHIFT_AUDIT.md. Every cupShift is 0 today, which is a real finding rather than a placeholder. A style tells you how a cup is CUT, and cut changes coverage and shape, not the volume the cup holds at a given label. Real per-listing and per-brand claims are still applied, by fitInstructionParser.js and brands.json, which is where an actual 'this runs small' instruction belongs. Do not add a non-zero cupShift here without running the audit in that document first, including its Step 3 plausibility check, which src/styleAdjustment.test.js now enforces.",
+  "wireless": {
+    "cupShift": 0,
+    "note": "Wire-free cups get their shape from fabric and a firmer band instead of a wire, so they can feel roomier at the same label. The size chart is the same one, so if you are between sizes the smaller cup gives better support here.",
+    "_audit": "Was -0.5. Corrected to 0 (Phase 57). Sources support sizing down only as a between-sizes tiebreak, never as an unconditional shift, and this entry's own previous note said 'if between sizes' while the code applied it always. No between-cup-sizes signal exists in this codebase to gate it on, so the guidance stays in the note as advice. Phase 57 cup-shift audit. See STYLE_CUP_SHIFT_AUDIT.md for the full method and sources."
+  },
+  "underwire": {
+    "cupShift": 0,
+    "note": "An underwire shapes and supports the cup without changing how much it holds, so your size doesn't change.",
+    "plainStyle": true,
+    "_plainStyle": "PHASE 459 (Dan's brief, item 3): the plain style, and the one a brand is asked for with no listing (the fit API, the calculator, My sizes). Its note made a fit claim no brand's evidence was behind. Its \"Why\" now says what is true of the brand's labels, or its reviewers' words where its record carries them (badgeCopy.js composeCupShiftExplanation())."
+  },
+  "plunge": {
+    "cupShift": 0,
+    "note": "A plunge cup is cut low and open at the center to sit under a deep neckline. That changes where the cup ends, not how much it holds, so your size doesn't change.",
+    "_audit": "Was -0.5. Corrected to 0 (Phase 57). Contradicted: sources state a plunge and a full-coverage cup at the same label enclose the same nominal volume. Phase 57 cup-shift audit. See STYLE_CUP_SHIFT_AUDIT.md for the full method and sources."
+  },
+  "balconette": {
+    "cupShift": 0,
+    "note": "A balconette cup is cut straight across the top and covers roughly the lower two thirds of the breast; if tissue sits above the top edge, try a fuller-coverage cut rather than another size. It changes coverage rather than capacity, so your size doesn't change.",
+    "_audit": "Was -0.5. Corrected to 0 (Phase 57). Contradicted: no brand fit guide checked prescribes a cup-letter change for a balconette, and fit problems in this cut are answered with band changes or a different style, not a smaller cup. Phase 57 cup-shift audit. See STYLE_CUP_SHIFT_AUDIT.md for the full method and sources."
+  },
+  "demi": {
+    "cupShift": 0,
+    "note": "A demi cup covers about half to three quarters of the breast with a lower, more open top edge. Like plunge and balconette, that is a coverage difference rather than a capacity one, so your size doesn't change.",
+    "_audit": "Was -0.5. Corrected to 0 (Phase 57). Contradicted on the same evidence as plunge and balconette: a demi cut changes coverage, not capacity. Phase 57 cup-shift audit. See STYLE_CUP_SHIFT_AUDIT.md for the full method and sources."
+  },
+  "fullCoverage": {
+    "cupShift": 0,
+    "note": "A full-coverage cup covers more of the breast, which changes coverage, not how much it holds, so your size doesn't change."
+  },
+  "sportsCompression": {
+    "cupShift": null,
+    "note": "Compression-style sports bras (no separated cups) are usually sized by chest circumference or S/M/L, not band and cup. This style needs a separate sizing table, not a cup-shift adjustment.",
+    "usesOwnSizingTable": true,
+    "garmentType": "sports_compression"
+  },
+  "sportsEncapsulation": {
+    "cupShift": 0,
+    "note": "Encapsulation-style sports bras use separated cups and generally follow standard band/cup sizing."
+  },
+  "sportsBra": {
+    "cupShift": 0,
+    "note": "Sports bras sold in band and cup sizes use the same band and cup sizing as everyday bras, so no style adjustment is made.",
+    "_audit": "Phase 249. A sports bra whose name gives no construction (src/styleClassifier.js sportsBra). cupShift 0, not a new value: no cup shift was considered, per STYLE_CUP_SHIFT_AUDIT.md. No usesOwnSizingTable and no construction claim, because neither is known from the words: brands.json's calia and body_up sell sports bras in both systems, and a listing sold in letter sizes becomes listingLetterSized from its own sizes before this rule is read. So the note speaks only to a listing sold in band and cup sizes, and says so. Its claim is garment-types.json's sports_encapsulation ('Same band+cup formula as everyday bras') and Phase 192's finding that Body Up's band/cup sports bras open the everyday band chart bare records."
+  },
+  "pushUp": {
+    "cupShift": 0,
+    "note": "Push-up cups add padding and angled structure below the breast to lift it. Each cup is cut to make room for its padding, so your size doesn't change.",
+    "_audit": "Was +1, with magnitudeOverride. Staged pending at 0 (Phase 57) under Step 4 of BRAND_FORMULA_CONFLICT_PROTOCOL.md: sources genuinely conflict rather than agree. ThirdLove's own fit guide states there is no cup-size difference for a push-up; other sources say size up one; others say push-up cups run one to two sizes small. Not resolvable from available evidence, so no shopper is moved on it. magnitudeOverride was removed separately and for its own reason: it read a listing's 'adds up to 2 cup sizes' lift claim, which is about appearance, and applied it as a fit instruction, moving a 34D shopper to 34DDD. Phase 57 cup-shift audit. See STYLE_CUP_SHIFT_AUDIT.md for the full method and sources.",
+    "disputedFactor": {
+      "dimension": "cup",
+      "reason": "Whether push-up padding takes up enough room to need a larger cup is genuinely disputed between brands, and this project staged it unresolved rather than picking a side."
+    }
+  },
+  "racerback": {
+    "cupShift": 0,
+    "note": "Racerback describes the strap and back configuration (straps converge in a Y at the back), not the cup shape. It mainly affects shoulder support and how the bra sits under tank tops, not cup volume, so your size doesn't change."
+  },
+  "strapless": {
+    "cupShift": 0,
+    "note": "Strapless styles rely on the band for support. Your size doesn't change."
+  },
+  "minimizer": {
+    "cupShift": 0,
+    "note": "A minimizer shapes the bust without changing cup volume, so your size doesn't change.",
+    "disputedFactor": {
+      "dimension": "cup",
+      "reason": "How much a minimizer reduces the cup varies a lot by construction, with no reliable general rule."
+    }
+  },
+  "tShirt": {
+    "cupShift": 0,
+    "note": "T-shirt bras use a smooth, seamless (often lightly lined) cup, which changes how it looks under clothes, not how much it holds, so your size doesn't change."
+  },
+  "lightlyLined": {
+    "cupShift": 0,
+    "note": "Light lining adds very little volume, so your size doesn't change."
+  },
+  "unlined": {
+    "cupShift": 0,
+    "note": "No padding or lining at all, so your size doesn't change."
+  },
+  "openCup": {
+    "cupShift": 0,
+    "note": "Open-cup styles use standard band/cup sizing. The partial cup coverage is a design choice, not a fit-volume difference."
+  },
+  "mastectomy": {
+    "cupShift": 0,
+    "keepNoteInHeadline": true,
+    "_keepNoteInHeadline_comment": "Medical, not styling. A mastectomy or pocketed bra is fitted around a breast form and a surgical site, which a certified post-mastectomy fitter measures and no size calculation can, and that holds whichever path answers the size. So when this style is only an attribute, as it is for a mastectomy bra sold in letter sizes (Phase 222's listingLetterSized takes the primary slot), this note still leads the always-visible 'why' line, ahead of the letter-size sentence. The size shown does not change. A deliberate exception to Phase 222's letter-size copy, Phase 223: do not fold it back into the generic path.",
+    "note": "Mastectomy bras need a fitting for pocket depth and prosthesis fit; a certified fitter can help from here.",
+    "disputedFactor": {
+      "dimension": "cup",
+      "reason": "Fit here depends on pocket depth and prosthesis compatibility, which no general cup rule can responsibly answer."
+    }
+  },
+  "bralette": {
+    "cupShift": null,
+    "usesOwnSizingTable": true,
+    "note": "Bralettes are unbanded, pullover styles with no back hook-and-eye closure, so they're sized S/M/L instead of by band and cup.",
+    "_comment": "Live-verified 2026-09-07 against Victoria's Secret's own published VS-brand 'Bra Sizing Guide' chart — NOT a single-reference-band cup ladder (an earlier version of this table was). Each band has its own genuinely different alpha mapping (e.g. 32D->S but 34D->M), so styleAdjustment.js's lookupFlatSizeTable() does an exact {band}{cup} lookup with nearest-band clamping outside bandRange, not a sister-size-style normalization. A {band}{cup} combo absent from flat below (e.g. '28C', '44C') means 'not offered in this reference chart' — treated identically to an explicit null, never interpolated. Compound values (e.g. '32DD':'S-DD, Curvy XS') are the retailer's own real chart text, stored verbatim.",
+    "garmentType": "bralette_wireless",
+    "sizeTable": {
+      "bandRange": [
+        30,
+        42
+      ],
+      "flat": {
+        "30AA": "XXS",
+        "30A": "XXS",
+        "30B": "XXS",
+        "30C": "XS",
+        "32AA": "XXS",
+        "32A": "XS",
+        "32B": "XS",
+        "32C": "S",
+        "32D": "S",
+        "32DD": "S-DD, Curvy XS",
+        "32DDD": "Curvy XS",
+        "32G": "Curvy S",
+        "34AA": "XS",
+        "34A": "S",
+        "34B": "S",
+        "34C": "M",
+        "34D": "M",
+        "34DD": "S-DD, Curvy XS",
+        "34DDD": "Curvy S",
+        "34G": "Curvy S",
+        "36A": "M",
+        "36B": "M",
+        "36C": "L",
+        "36D": "L",
+        "36DD": "M-DD, Curvy M",
+        "36DDD": "Curvy M",
+        "36G": "Curvy L",
+        "38B": "L",
+        "38C": "L",
+        "38D": "XL",
+        "38DD": "L-DD, Curvy M",
+        "38DDD": "Curvy L",
+        "38G": "Curvy L",
+        "40B": "XL",
+        "40C": "XL",
+        "40D": "XXL",
+        "40DD": "Curvy XL",
+        "40DDD": "Curvy XL",
+        "40G": "Curvy XXL",
+        "42C": "XXL",
+        "42D": "XXL",
+        "42DD": "Curvy XL",
+        "42DDD": "Curvy XXL",
+        "42G": "Curvy XXL"
+      },
+      "source_brand": "victorias_secret",
+      "_source_brand_comment": "Phase 40: this is Victoria's Secret's own published bralette chart, and it is NO LONGER used as a per-retailer fallback. styleAdjustment.js now reads each retailer's own alpha_size_table from brands.json instead, and answers honestly when there is not one. The only remaining reader is src/garmentTypeSizing.js, which powers the retailer-agnostic screen shown right after someone enters their measurements, where no retailer is being claimed at all. The authoritative copy of this data lives on the victorias_secret entry in brands.json; styleAdjustment.test.js asserts the two copies stay identical so they cannot drift apart."
+    }
+  },
+  "bandeau": {
+    "cupShift": null,
+    "usesOwnSizingTable": true,
+    "garmentType": "bandeau",
+    "note": "A bandeau is a straight band of fabric with no separated cups and no straps, so there is no cup volume to adjust and the band does all the work. These are sold in letter sizes rather than by band and cup.",
+    "_audit": "cupShift null, not 0, matching bralette and sportsCompression: this style does not take a cup shift at all because it is not sized by cup. No non-zero shift was considered. Phase 66."
+  },
+  "shelfBra": {
+    "cupShift": 0,
+    "note": "Shelf styles leave the top of the cup open. That changes coverage, not how much the cup holds, so your size doesn't change.",
+    "_audit": "Held at 0, and deliberately given no equivalence group. A live listing survey (Phase 66) found the word used for three incompatible things: a shelf sewn into a camisole, a quarter-cup open style, and a plain synonym for a demi or balconette half cup. All three would be 0, but they carry different explanations, so the same rule that keeps fullCoverage and minimizer from resolving each other applies here. Per STYLE_CUP_SHIFT_AUDIT.md step 4.",
+    "disputedFactor": {
+      "dimension": "cup",
+      "reason": "Retailers use \"shelf\" for at least three different constructions, so the cup this listing means cannot be pinned down from the word."
+    }
+  },
+  "bustier": {
+    "cupShift": 0,
+    "note": "A bustier is boned and holds its shape from the whole garment. Your size doesn't change.",
+    "_audit": "Held at 0. No source supports a general bustier cup shift, and construction varies enough between brands that a single rule would be a guess. Phase 66, per STYLE_CUP_SHIFT_AUDIT.md step 4.",
+    "disputedFactor": {
+      "dimension": "cup",
+      "reason": "Bustier construction varies enough between brands that a single cup rule would be a guess."
+    }
+  },
+  "longline": {
+    "cupShift": 0,
+    "note": "A longline band runs further down the torso, which spreads support over more of the ribcage. That changes how much of you the bra covers, not what size you take, so your size doesn't change.",
+    "_audit": "Held at 0. The extended band is a coverage difference, not a circumference difference: brands publish longline styles against the same band/cup chart as their regular bras. Phase 66, per STYLE_CUP_SHIFT_AUDIT.md step 4."
+  },
+  "sideSupport": {
+    "cupShift": 0,
+    "note": "Side support panels sit inside the cup and push breast tissue forward rather than out to the sides. They change projection and shape, which is why they are recommended for fuller cups, but not the volume the cup holds.",
+    "_audit": "Held at 0. Sources describe side slings as redistributing tissue within the same cup volume, the same reasoning that keeps minimizer at 0. Phase 66, per STYLE_CUP_SHIFT_AUDIT.md step 4."
+  },
+  "stickOn": {
+    "cupShift": 0,
+    "outOfScope": true,
+    "note": "Stick-on and adhesive bras have no band at all. They are sold by cup letter on its own, and sometimes by a plain number, so a band-and-cup size does not describe them.",
+    "_audit": "No cup shift is meaningful here: there is no band/cup size to shift. outOfScope, not a shift. Phase 66."
+  },
+  "builtInBraTop": {
+    "cupShift": 0,
+    "outOfScope": true,
+    "note": "This is a top with a bra built into it, not a bra. Garments like this are sold in clothing sizes, so a band-and-cup size does not describe them.",
+    "_audit": "No cup shift is meaningful here: the garment is not sized by band and cup. outOfScope, not a shift. Phase 66."
+  },
+  "braAccessory": {
+    "cupShift": 0,
+    "outOfScope": true,
+    "note": "Pads, inserts, nipple covers, petals, tape, extenders and spare straps are worn with a bra, or instead of one. They are sold by cup letter, by a plain number or in one size, so a band-and-cup size does not describe them.",
+    "_audit": "No cup shift is meaningful here: there is no band/cup size to shift. outOfScope, not a shift. Phase 220; Phase 336 added extenders and straps to the list of examples, and to the keywords behind it."
+  },
+  "listingNotBandCup": {
+    "cupShift": 0,
+    "outOfScope": true,
+    "note": "This listing is not sold in band-and-cup sizes. Its own sizes are cup letters on their own, plain numbers or measurements, so a band-and-cup size does not describe it.",
+    "_audit": "Set from the listing's own sizes, never from its words (src/styleClassifier.js readListingSizeScope). No cup shift is meaningful: there is no band/cup size to shift. Phase 220."
+  },
+  "listingLetterSized": {
+    "cupShift": null,
+    "usesOwnSizingTable": true,
+    "publishedTableOnlyForVerifiedCups": true,
+    "_publishedTableOnlyForVerifiedCups_comment": "A retailer's published letter table answers this style only for a cup its reverseProjectionVerifiedCups lists (brands.json; ThirdLove A, B, C, and no other brand), because a band/cup-named bra sold in letters is Phase 61's reverse-projection case. A chart read off this listing answers directly. Otherwise the calculated size is shown marked uncertain. Phase 222.",
+    "note": "This listing is sold in letter sizes (S, M, L and so on) rather than by band and cup, so a band-and-cup size is not what you would order here.",
+    "_audit": "Set from the listing's own sizes, never from its words (src/styleClassifier.js readListingSizeScope). cupShift null, not 0, matching bralette and bandeau: a letter-sized garment takes no cup shift. usesOwnSizingTable, not outOfScope: it is a bra, so it takes the letter-size path, which answers from this listing's own chart, then this retailer's verified alpha_size_table, and otherwise shows the calculated size marked uncertain, per RETAILER-ADAPTER-CHECKLIST.md rule 7. Phase 222."
+  },
+  "listingBrandSized": {
+    "cupShift": null,
+    "usesOwnSizingTable": true,
+    "answersFromListingBrandSizeChart": true,
+    "_answersFromListingBrandSizeChart_comment": "Answered only from this listing's own 'Brand Size' chart (src/styleAdjustment.js resolveListingBrandSize()), never from the brand's alpha_size_table and never by clamping to a band the chart does not print. Phase 256 read four different charts on eight Fruit of the Loom numbered listings: one brand-wide table is wrong for DD and DDD on some lines whichever table it is. Where this listing's chart does not give exactly one size this listing sells, the calculated size is shown marked uncertain, per RETAILER-ADAPTER-CHECKLIST.md rule 7. Phase 260.",
+    "note": "This listing is sold in the brand's own numbered sizes.",
+    "_audit": "Set from the listing's own sizes and the brand's entry, never from its words (content.js, brands.json listing_brand_size_chart). cupShift null, not 0, matching listingLetterSized: the answer is a brand size read off a chart, so no cup shift applies. Phase 260."
+  },
+  "listingBandCupSized": {
+    "cupShift": 0,
+    "note": "This listing is sold in band and cup sizes, so a band-and-cup size is what you would order here.",
+    "_comment": "Phase 261. The mirror of listingLetterSized: the listing's words named a style this file sizes in letters (bralette, bandeau, compression), and its own selector sells real band/cup sizes. Read live 2026-09-19 on Fruit of the Loom's Wirefree Bralette 2 Pack (amazon.com/dp/B07L3NDNTM, and B07L3P12GW, B07L3NX9PN, B00FPB156M), which offers 34A to 42DD beside six letter sizes and had 34DD in stock. Before this, the title's 'Bralette' sent that shopper down the letter path and the brand's alpha_size_table answered '36', a number the listing does not sell.",
+    "_audit": "Set from the listing's own sizes and the brand's entry, never from its words (content.js, brands.json band_cup_selector_overrides_letter_style; src/styleClassifier.js readListingBandCupScope). NOT usesOwnSizingTable, which is the whole point: the calculated band and cup size is the answer, and it is checked against the live grid like any other band/cup listing. cupShift 0, not null: null marks a style that is not sized by cup at all, and this one is. No non-zero shift was considered, because the word that named a style ('bralette') is kept as an attribute and any cup shift it carries is a claim about a garment sized in letters. Phase 261."
+  },
+  "girlsSizes": {
+    "cupShift": 0,
+    "outOfScope": true,
+    "girlsSizes": true,
+    "note": "This bra is sold in girls' sizes. Measured Size sizes women's bras, so it doesn't name a size here.",
+    "_comment": "Phase 507 (Dan's answers, docs/archive/ANSWERS_507.md and ANSWERS_507_GIRLS.md, 2026-11-15): a girls' bra listing gets an honest refusal, not a size. Nordstrom Rack sells Dreamwear's girls' packs (Laura Ashley, Nautica, Roxy, Juicy Couture; 'Laura Ashley Kids' 3-Pack Lace Trim Underwire T-Shirt Bras', 30A to 36A) in its bras results beside women's bras, and the women's charts this phase wired would otherwise size them. The note is Dan's Why, word for word; the badge is \"Girls' sizes\" (src/badgeCopy.js). For SU-4 only the last noun of the second sentence changes ('women's swimwear', 'women's underwear'), RULEBOOK.md.",
+    "_audit": "Set from the listing's store category, address or title, never from its other words (src/styleClassifier.js readGirlsListing(), content.js). outOfScope, so popup.js shows no size on the big number, no stock line and no sister sizes; girlsSizes, so src/styleAdjustment.js gives Dan's Why alone (no calculated size, no pointer to a guide) and its own rating, 'Sold in girls sizes'. Phase 507."
+  }
+}

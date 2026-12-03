@@ -1,0 +1,5 @@
+{
+  "_comment": "Phase 400: the stores the Shop tab says work best in Safari. Made by audits/shop-flag-list.js from the Shop tab measured against the extension on the iOS simulator; PHASE400_IOS_SHOP_TAB_FINDINGS.md has the table. Ships inside the app and changes only with an app update. A provisional entry failed only on GitHub's simulator, to confirm on TestFlight. Phase 455 (Dan, build 96: ThirdLove's banner couldn't be closed and sat where the store's header was): thirdlove.com taken off. Its one recorded difference (Phase 400, provisional: the Shop tab's card lacked \"See nearby sizes\" at 32/38 on GitHub's simulator) is gone: the Shop tab's bridge on its live page in WebKit, and Chrome's extension on that page as captured, give the same card at the three demo bodies (audits/phone-capture-proof.js live, 2026-10-21), and Safari's extension runs the same files on the same document (Phase 450). The banner stays for any store put on this list; it now closes, per store.",
+  "measured": "2026-10-21",
+  "stores": []
+}
