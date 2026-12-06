@@ -1,0 +1,626 @@
+# The public copy's workflow (Phase 537), made by ios/scripts/mirror.js from the private repository's
+# .github/workflows/ios.yml at 618820c0ea21c0cadd0d1c3861f367b3f500bc4d. Do not edit here: each push replaces it.
+#
+# Run workflow only: no pull request or push starts it. The simulator build, every UI test on the iPhone and the
+# iPad, the screens and the smallest-iPhone gate; or, with only_tests, a focused run of those tests, then the
+# screens and the gate. No TestFlight job, no signing, no secret: uploads run only in the private repository.
+
+name: iOS app
+
+run-name: "${{ inputs.only_tests != '' && format('Focused run: {0}', inputs.only_tests) || 'Full run' }}"
+on:
+  workflow_dispatch:
+    inputs:
+      only_tests:
+        description: "Focused run, never main: just these UI tests (MeasuredSizeUITests/Class/testMethod, space-separated), then the screens and the smallest-iPhone gate"
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  # Xcode 26 or later is required for uploads since 2026-04-28; Xcode 27 from April 2027.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  PROJECT: measured-extension/ios/MeasuredSize.xcodeproj
+  SCHEME: MeasuredSize
+
+jobs:
+  # Phase 406: GitHub matches the pull_request paths above against the pull
+  # request's whole diff, not against what a push adds, so once a pull request
+  # touched a bundled file, every later push to it (a records-only one too)
+  # started another Mac run (Phase 402's second run, 37940644743). This job, on
+  # Linux, asks the same list (ios/scripts/changed-paths.js reads it from this
+  # file) about the files this push itself changed, and the Mac job runs only
+  # when one is there. A pull request's first run, a force-push and Run
+  # workflow always build.
+  changes:
+    name: Does this push change what the app builds?
+    runs-on: ubuntu-latest
+    # Phase 506: and the pull requests, read only, so a focused run's branch can be checked to have an open one.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      build: ${{ steps.diff.outputs.build }}
+      # Phase 506: a focused run, and its tests as xcodebuild's arguments.
+      focused: ${{ steps.focused.outputs.focused }}
+      only: ${{ steps.focused.outputs.only }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Phase 506: a focused run is checked here, on Linux, so one that is refused costs no Mac minute. It names its
+      # tests first in the run's summary.
+      - name: A focused run? Only on a pull request's branch, never main, never with TestFlight
+        id: focused
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          ONLY_TESTS: ${{ inputs.only_tests }}
+          TESTFLIGHT: ${{ inputs.testflight }}
+          OTHERS: ${{ inputs.record_wording || inputs.shop_survey || inputs.record_guide || inputs.mockups || inputs.safari_pill || inputs.upload_despite_test_failures || inputs.upload_only }}
+        run: |
+          if [ "$EVENT" != workflow_dispatch ] || [ -z "$ONLY_TESTS" ]; then
+            echo "focused=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$REF" in
+            refs/heads/main) echo "::error::A focused run never runs on main (RULEBOOK, Phase 506)"; exit 1 ;;
+            refs/heads/*) ;;
+            *) echo "::error::A focused run runs on a pull request's branch, not $REF"; exit 1 ;;
+          esac
+          if [ "$TESTFLIGHT" = true ]; then
+            echo "::error::A focused run is never uploaded: start it with -f testflight=false"
+            exit 1
+          fi
+          if [ "$OTHERS" = true ]; then
+            echo "::error::A focused run takes no other option (wording, survey, guide pictures, mock-ups, Safari pill, upload)"
+            exit 1
+          fi
+          args=$(node measured-extension/ios/scripts/focused-run.js args "$ONLY_TESTS") || exit 1
+          list=$(printf '%s' "$args" | sed 's/-only-testing://g; s/ /, /g')
+          echo "focused=true" >> "$GITHUB_OUTPUT"
+          echo "only=$args" >> "$GITHUB_OUTPUT"
+          echo "Focused run on $REF: $list"
+          echo "## FOCUSED RUN: only these tests ran: $list" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compare this push with the one before it
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ] && [ "$ACTION" = synchronize ] && [ -n "$BEFORE" ] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BEFORE" "$AFTER"; then
+            git diff --name-only "$BEFORE" "$AFTER" > "$RUNNER_TEMP/changed.txt"
+            echo "This push changed:"; sed 's/^/  /' "$RUNNER_TEMP/changed.txt"
+            if node measured-extension/ios/scripts/changed-paths.js < "$RUNNER_TEMP/changed.txt"; then
+              echo "build=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "build=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::No file this push changed is one the app is built from, so the Mac job is skipped."
+            fi
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  simulator:
+    name: Simulator build and UI tests (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+    needs: changes
+    # Phase 534: never on upload only (its own check is the upload-check job's).
+    if: needs.changes.outputs.build == 'true' && !inputs.upload_only
+    runs-on: macos-26
+    # Phase 415: 45 minutes (Dan's decision, 2026-10-10). PR #357's first run on its
+    # final code (38104361008) hit the old 30: 415's UI tests take the test step to
+    # about 25 to 30 minutes, where 412's and 414's took 17 to 19.
+    # Phase 461 (build 97, run 40165756101): Phases 459 and 460 added UI tests photographed in light and dark at two
+    # text sizes; the tests finished at about 44.5 minutes and the 45-minute limit stopped xcodebuild while it wrote
+    # its result bundle (no failure messages, no screenshots). 75 minutes, pending Dan's say-so with the retry.
+    # Phase 464 (Dan's brief, item 10): 100, for the screens for Dan on three simulators after the tests (their
+    # own step, at most 25 minutes), pending Dan's say-so (a question in PHASE464_APP_POLISH_1_0_6_FINDINGS.md).
+    # Phase 465 (Dan, 2026-10-26, after run 101): 110, so the UI-test step's 72 below and the screens' 25 still fit.
+    # Phase 485 (Dan raised it, 2026-11-13): 120, so the UI-test step's 85 below and the screens' 25 still fit.
+    # Phase 502 (Dan, ANSWERS_502_RUN4.md, 2026-11-15): 140, so the screens' 35 below fit with the UI tests' 85, the gate's
+    # 10 and the build (run 3's UI step took 78 minutes; focused run 43765353193's screens 23 of their 25).
+    # Phase 513 (the coordinator, ANSWERS_513_RUN.md, 2026-11-21): 160. Phase 508's run 44173718354 took about 112 minutes
+    # (the UI tests 83.7, the screens 19.8, the rest about 8); SU-10 and SU-11 add about 15 to 18 minutes of UI tests a
+    # device, so the job would end near 130 to 140 and a cut screens step would fail the run.
+    # Phase 533 (Dan, MERGE_533.md, 2026-11-30): 190, with the UI-test step's 150 below. Run 46374365685's UI tests took 118.1
+    # of their 120 minutes and the job 149.
+    timeout-minutes: 360
+    # Phase 466: whether the app built and its tests ran (so a failure is the tests', not the build's).
+    outputs:
+      built: ${{ steps.built.outputs.built }}
+    # Phase 406: here rather than for the whole workflow, so a push that skips
+    # this job never cancels the run of the push before it.
+    concurrency:
+      group: ios-simulator-${{ github.ref }}-${{ matrix.device }}
+      cancel-in-progress: true
+    steps:
+      # Phase 506: when the job started, so the screens and the gate run only with room for them inside its 190 minutes (140 before Phase 513, 160 before Phase 533).
+      - name: Note when the job started
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      # Phase 506: a focused run says so on the first line of this job's summary, with its tests.
+      - name: Say this is a focused run
+        if: needs.changes.outputs.focused == 'true'
+        env:
+          ONLY: ${{ needs.changes.outputs.only }}
+        run: |
+          list=$(printf '%s' "$ONLY" | sed 's/-only-testing://g; s/ /, /g')
+          {
+            echo "## FOCUSED RUN: only these tests ran: $list"
+            echo ""
+            echo "On the iPhone and the iPad, then the screens for Dan and the smallest-iPhone gate, from one build. Not a release check: never signed or uploaded (RULEBOOK, Phase 506)."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v5
+
+      - name: Versions
+        run: |
+          sw_vers -productVersion
+          xcodebuild -version
+          node --version
+
+      - name: Stage the extension and the calculator
+        working-directory: measured-extension
+        run: node ios/scripts/stage.js
+
+      - name: Pick the simulators
+        id: sim
+        run: |
+          # On the newest iOS runtime: the newest iPhone with "Pro Max" in its
+          # name (the App Store's 6.9-inch screenshots) and, since Phase 401 (the
+          # app is universal), the newest 13-inch iPad Pro (its 13-inch ones).
+          pick() {
+            xcrun simctl list devices available -j | node -e '
+              const [want, fallback] = process.argv.slice(1).map((s) => new RegExp(s));
+              const all = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+              const ios = Object.keys(all).filter((r) => /SimRuntime\.iOS-/.test(r))
+                .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+              for (const runtime of ios.reverse()) {
+                const hit = all[runtime].filter((d) => want.test(d.name)).pop() || all[runtime].filter((d) => fallback.test(d.name)).pop();
+                if (hit) { console.error(`${hit.name}, ${runtime}`); console.log(hit.udid); break; }
+              }' "$1" "$2"
+          }
+          iphone=$(pick '^iPhone .*Pro Max$' '^iPhone')
+          ipad=$(pick '^iPad Pro 13-inch' '^iPad')
+          test -n "$iphone" && test -n "$ipad"
+          echo "iphone=$iphone" >> "$GITHUB_OUTPUT"
+          echo "ipad=$ipad" >> "$GITHUB_OUTPUT"
+          # Phase 415: the mock-ups also on the smallest iPhone the runtime has.
+          if [ "${{ inputs.mockups }}" = "true" ]; then
+            small=$(pick '^iPhone (SE|1[0-9] mini|16e|17e)' '^iPhone 1[0-9]$')
+            test -n "$small"
+            echo "small=$small" >> "$GITHUB_OUTPUT"
+          fi
+          # Phase 464 (Dan's brief, item 10): the smallest supported iPhone for the screens for Dan
+          # (an SE or mini size), made on the newest runtime where it can be, else the smallest the
+          # runtime has; started only for that step, after the other tests.
+          runtime=$(xcrun simctl list runtimes available -j | node -e '
+            const all = JSON.parse(require("fs").readFileSync(0, "utf8")).runtimes.filter((r) => /^iOS /.test(r.name));
+            all.sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
+            console.log(all.length ? all[all.length - 1].identifier : "")')
+          smallest=""
+          for type in iPhone-SE-3rd-generation iPhone-SE-2nd-generation iPhone-13-mini iPhone-12-mini; do
+            smallest=$(xcrun simctl create "Measured smallest iPhone" "com.apple.CoreSimulator.SimDeviceType.$type" "$runtime" 2>/dev/null) && break
+            smallest=""
+          done
+          if [ -z "$smallest" ]; then smallest=$(pick '^iPhone (SE|1[0-9] mini|16e|17e)' '^iPhone 1[0-9]$'); fi
+          echo "smallest=$smallest" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$smallest" || true
+
+      - name: Start both simulators and wait until they are up
+        run: |
+          # Phase 406: Phase 404's run 37964607596 failed its first two iPad
+          # tests: the app timed out launching, then drew nothing for 20 s,
+          # while the iPad simulator was still starting beside the iPhone's
+          # (the same tests passed on the rerun and on main). Both are started
+          # and finished starting before the tests begin.
+          for id in ${{ matrix.device == 'iPhone' && format('"{0}" {1}', steps.sim.outputs.iphone, steps.sim.outputs.small) || format('"{0}"', steps.sim.outputs.ipad) }}; do
+            xcrun simctl boot "$id" || true
+          done
+          for id in ${{ matrix.device == 'iPhone' && format('"{0}" {1}', steps.sim.outputs.iphone, steps.sim.outputs.small) || format('"{0}"', steps.sim.outputs.ipad) }}; do
+            xcrun simctl bootstatus "$id" -b
+          done
+
+      # Phase 420: the size pill tapped in Safari itself (UITests/SizePillSafariUITests.swift),
+      # on a saved Target listing served on this Mac as www.target.com, so no test reaches the
+      # live store (GitHub's Macs meet its bot checks and state notices). The name points here
+      # for this Mac only (/etc/hosts), with a certificate from a test authority that only the
+      # two simulators trust; both are thrown away with the runner.
+      # Opt-in since the PR's run 38155986456 (Dan, 2026-10-11): the test drives Safari's
+      # own menus, and on the iPhone simulator the Page Menu's Measured Size row was not found
+      # (as in the phase's probe run 2), so it is run on purpose (Run workflow, "safari pill"),
+      # never on a pull request. Dan's iPhone check is the release's real one.
+      - name: Serve a saved Target listing as www.target.com, on this Mac only
+        id: target
+        if: github.event_name == 'workflow_dispatch' && inputs.safari_pill
+        run: |
+          dir="$RUNNER_TEMP/target"
+          mkdir -p "$dir"
+          ssl=$(brew --prefix openssl@3 2>/dev/null)/bin/openssl
+          [ -x "$ssl" ] || ssl=openssl
+          "$ssl" version
+          printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n' > "$dir/ca.cnf"
+          "$ssl" req -x509 -newkey rsa:2048 -nodes -days 2 -sha256 -subj "/CN=Measured Size UI test authority" \
+            -config "$dir/ca.cnf" -extensions ca -keyout "$dir/ca.key" -out "$dir/ca.pem"
+          printf 'basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:www.target.com\n' > "$dir/site.ext"
+          "$ssl" req -newkey rsa:2048 -nodes -sha256 -subj "/CN=www.target.com" -keyout "$dir/site.key" -out "$dir/site.csr"
+          "$ssl" x509 -req -in "$dir/site.csr" -CA "$dir/ca.pem" -CAkey "$dir/ca.key" -CAcreateserial -days 2 -sha256 -extfile "$dir/site.ext" -out "$dir/site.pem"
+          for id in "${{ steps.sim.outputs.iphone }}" "${{ steps.sim.outputs.ipad }}"; do
+            xcrun simctl keychain "$id" add-root-cert "$dir/ca.pem"
+          done
+          printf '127.0.0.1 www.target.com\n::1 www.target.com\n' | sudo tee -a /etc/hosts > /dev/null
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          cd measured-extension
+          # sudo resets PATH, so node by its full path.
+          sudo nohup "$(command -v node)" ios/scripts/target-listing-server.js --cert "$dir/site.pem" --key "$dir/site.key" > "$dir/server.log" 2>&1 &
+          for i in $(seq 1 20); do curl -fsS --cacert "$dir/ca.pem" https://www.target.com/__loads && break; sleep 1; done
+          echo
+          # Not served: the pill's Safari test skips, said here, and every other test runs as before.
+          if curl -fsS --cacert "$dir/ca.pem" https://www.target.com/__loads > /dev/null; then
+            echo "served=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The saved Target listing is not being served, so SizePillSafariUITests is skipped"
+            cat "$dir/server.log" || true
+          fi
+
+      - name: Build and run the UI tests
+        # Phase 461 (Dan, 2026-10-24, before build 97's retry): the tests stop here, well inside the job's 75 minutes,
+        # so the steps below always have time to keep the evidence (run 97 lost it to the job's limit).
+        # Phase 465 (Dan, 2026-10-26): 72. Run 101's tests took 57 min 42 s of the 62, Phase 464's tests at the
+        # largest text adding about 14 minutes; still well inside the job's 110.
+        # Phase 485 (Dan raised it, 2026-11-13): 85, because the tests passed 72 minutes. Mac run 1 (43379786910)
+        # finished them with about 40 seconds to spare; run 2 (43391451573) reached 72 with 11 of 234 test cases
+        # unrun, about 2 to 3 minutes short. Inside the job's 140.
+        # Phase 508 (Dan's SU-2 brief, 2026-11-17): 95. Run 4 of Phase 502 used 73 min 57 s, and SU-2 adds the waist and
+        # hips tests and the Shop card's Save check. Still inside the job's 140.
+        # Phase 513 (the coordinator, ANSWERS_513_RUN.md, 2026-11-21): 110. Run 44173718354 used 83.7 of the 95; SU-10 and
+        # SU-11's tests add about 15 to 18 minutes a device. Inside the job's 160 with the screens' 35.
+        # Phase 523 (Dan's brief ANSWERS_523_SHOP_PICK.md, 2026-11-27: "add the time from the job's 160-minute budget before
+        # the run"): 120. main's last full runs took 96.7 and 98.1 of the 110 (45853543740, 45798164882) and UX-7's tests add
+        # about 7 minutes a device; the job stays 160 (that run's job 126.7: the screens 21.4, the gate 2.6, the rest about 6).
+        # Phase 533 (Dan, MERGE_533.md, 2026-11-30): 150, and the job 190. Run 46374365685 (Phase 533's List tests, about 8 minutes
+        # a device) used 118.1 of the 120; main's last full run 100.9.
+        timeout-minutes: 300
+        id: tests
+        env:
+          # Phase 415: xcodebuild writes as it goes, not in blocks, so a run stopped
+          # by the time limit still shows which tests ran (38104361008 lost 25 minutes).
+          NSUnbufferedIO: 'YES'
+          # xcodebuild hands TEST_RUNNER_* variables to the tests, without the prefix.
+          TEST_RUNNER_MEASURED_SAFARI_PROBE: ${{ inputs.record_wording && '1' || '0' }}
+          TEST_RUNNER_MEASURED_GUIDE_SCREENS: ${{ inputs.record_guide && '1' || '0' }}
+          # Phase 415: photographing the mock-ups runs that probe alone, on a third (small) iPhone too.
+          TEST_RUNNER_MEASURED_MOCKUPS: ${{ inputs.mockups && '1' || '0' }}
+          # Phase 420: the saved Target listing is being served (the step above).
+          TEST_RUNNER_MEASURED_TARGET_SERVED: ${{ steps.target.outputs.served || '0' }}
+          SMALL: ${{ steps.sim.outputs.small && format('-destination id={0}', steps.sim.outputs.small) || '' }}
+          # Phase 406: recording the guides' pictures runs that probe alone.
+          # Phase 506: a focused run, only its tests (checked by the Linux job; never with the guides or mock-ups).
+          ONLY: ${{ inputs.record_guide && '-only-testing:MeasuredSizeUITests/GuideScreenProbe' || (inputs.mockups && '-only-testing:MeasuredSizeUITests/MockupProbe' || needs.changes.outputs.only) }}
+          # Phase 464: the screens for Dan run in a step of their own, below, on three simulators.
+          SKIP: ${{ (inputs.record_guide || inputs.mockups) && '' || '-skip-testing:MeasuredSizeUITests/AppPolish464UITests/testScreensForDan' }}
+        run: |
+          set -o pipefail
+          # One build, the tests run on both simulators side by side.
+          # Phase 506: and xcodebuild's own exit status, in a file, which says the tests finished: on a failure xcodebuild
+          # writes "Failing tests:" and "** TEST FAILED **" to stderr, not into xcodebuild.log (validation run 43740176306),
+          # and a step stopped by its time limit never writes the file.
+          { status=0; xcodebuild test \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -destination "id=${{ matrix.device == 'iPhone' && steps.sim.outputs.iphone || steps.sim.outputs.ipad }}" \
+            -retry-tests-on-failure -test-iterations 2 \
+            $SMALL \
+            $ONLY \
+            $SKIP \
+            -resultBundlePath "$RUNNER_TEMP/MeasuredSize.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$(node -p "require('./measured-extension/manifest.json').version")" || status=$?; echo "$status" > "$RUNNER_TEMP/xcodebuild.exit"; } \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep --line-buffered -E '^(Test [Ss]uite|Test [Cc]ase|Testing (passed|failed)|.*error:|.*warning: .*(Copy|staged)|\*\* )' || true
+          # With two destinations xcodebuild writes "Test case ... passed on '<device>'".
+          grep -q '\*\* TEST SUCCEEDED \*\*' "$RUNNER_TEMP/xcodebuild.log"
+          # One device a job in the public copy: xcodebuild then writes no "Testing passed on" line.
+
+      # Phase 466: the app built and its tests ran, whatever they found (the TestFlight job's
+      # upload_despite_test_failures reads this; a build that failed never uploads).
+      - name: Did the app build?
+        id: built
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/xcodebuild.log"
+          if [ -f "$log" ] && grep -qE "^Test [Ss]uite '" "$log" && ! grep -q '\*\* BUILD FAILED \*\*' "$log"; then
+            echo "built=true" >> "$GITHUB_OUTPUT"
+            echo "The app built and its UI tests ran."
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            echo "The app did not build, or its tests never ran."
+          fi
+          # Phase 506: and whether they finished (xcodebuild returned and its status was written), not stopped by the
+          # step's time limit, which leaves too little of the job's for the screens and the gate.
+          if [ -s "$RUNNER_TEMP/xcodebuild.exit" ]; then
+            echo "finished=true" >> "$GITHUB_OUTPUT"
+            echo "xcodebuild returned $(cat "$RUNNER_TEMP/xcodebuild.exit")."
+          else
+            echo "finished=false" >> "$GITHUB_OUTPUT"
+            echo "The UI tests did not finish."
+          fi
+          # Phase 506: after a failed test, the screens run only with room left for their 35 minutes (Phase 502) and about
+          # 5 for the evidence (the gate has its own check), so a late failure never runs the job past its 190 minutes and loses the
+          # artifacts. A passing run keeps them as before: the gate always runs before TestFlight.
+          left=$(( 360 - ($(date +%s) - ${JOB_START:-0}) / 60 ))
+          echo "left=$left" >> "$GITHUB_OUTPUT"
+          if [ -n "$JOB_START" ] && [ "$left" -ge 95 ]; then echo "room=true" >> "$GITHUB_OUTPUT"; else echo "room=false" >> "$GITHUB_OUTPUT"; echo "About $left minutes of the job left: too few for the screens."; fi
+
+      # PR #351's first run (38058337676): with two simulators xcodebuild prints
+      # only "Test case ... failed", so four of its five failures said nothing in
+      # the log and only one in the artifact. Each failing test's device, file,
+      # line and message, from the result bundle, here and as an annotation.
+      # Phase 461: always, so a run stopped by a time limit names what it can too.
+      # Phase 506: before the screens and the gate, so the run's summary names the failed tests first.
+      - name: Name every failing test
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/MeasuredSize.xcresult" > "$RUNNER_TEMP/tests.json" || { echo "No test results to read."; exit 0; }
+          node -e '
+            const tree = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const failures = [];
+            // Phase 415: only tests that failed. A skipped test (the probes) and an
+            // expected failure (XCTExpectFailure) carry a message too, and are left out.
+            (function walk(node, test, device, result) {
+              if (node.nodeType === "Test Case") test = node.nodeIdentifier || node.name;
+              if (node.nodeType === "Device") device = node.name;
+              if ((node.nodeType === "Test Case" || node.nodeType === "Device") && node.result) result = node.result;
+              if (node.nodeType === "Failure Message" && result === "Failed" && !/^Test skipped/.test(node.name || "")) failures.push({ test, device, text: node.name });
+              for (const child of node.children || []) walk(child, test, device, result);
+            })({ children: tree.testNodes || [] });
+            if (!failures.length) { console.log("The result bundle names no failing test."); process.exit(0); }
+            console.log(`${failures.length} failure(s):`);
+            // Phase 466: and in the summary of the run, so a build uploaded despite them (upload_despite_test_failures) says which.
+            // Phase 467 (run 106): no apostrophe anywhere in this script, which bash holds in single quotes; one here ended it
+            // early, a syntax error that failed the simulator job on a run whose every test passed.
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              const lines = failures.map((f) => `- ${f.device || "?"}: ${f.test}: ${(f.text || "").replace(/\s+/g, " ").slice(0, 300)}`);
+              require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${failures.length} UI test failure(s)\n\n${lines.join("\n")}\n`);
+            }
+            for (const f of failures) {
+              const at = /^([\w+.-]+\.swift):(\d+): ([\s\S]*)$/.exec(f.text);
+              const where = at ? `measured-extension/ios/UITests/${at[1]}` : "";
+              const message = (at ? at[3] : f.text).replace(/\s+/g, " ").slice(0, 600);
+              console.log(`  ${f.device || "?"}: ${f.test}: ${at ? `${at[1]}:${at[2]}: ` : ""}${message}`);
+              const property = (s) => s.replace(/%/g, "%25").replace(/:/g, "%3A").replace(/,/g, "%2C");
+              const place = at && require("fs").existsSync(where) ? `file=${where},line=${at[2]},` : "";
+              console.log(`::error ${place}title=${property(`${f.test} (${f.device || "?"})`)}::${message.replace(/%/g, "%25")}`);
+            }' "$RUNNER_TEMP/tests.json"
+
+      # Phase 537 (Dan, 2026-12-03): every test that needed its one retry (-retry-tests-on-failure -test-iterations 2),
+      # named in the summary, so the flaky ones are seen; a test that failed both times is a failure as before.
+      - name: Name every test that needed its retry
+        if: always() && steps.built.outputs.built == 'true'
+        run: node measured-extension/ios/scripts/focused-run.js retried "$RUNNER_TEMP/xcodebuild.log" ${{ matrix.device }} | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Phase 506: a focused run fails unless every test it named ran on the iPhone and the iPad (a name that matches no
+      # test would let xcodebuild run none and succeed).
+      - name: A focused run ran every test it named
+        id: ran
+        if: always() && needs.changes.outputs.focused == 'true' && steps.built.outputs.built == 'true'
+        env:
+          ONLY: ${{ needs.changes.outputs.only }}
+        run: |
+          set -o pipefail
+          node measured-extension/ios/scripts/focused-run.js ran "$RUNNER_TEMP/xcodebuild.log" --device ${{ matrix.device }} $ONLY | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Phase 464 (Dan's brief, item 10): the screens for Dan's check and the pictures phase: Home and both guides
+      # from it, the Shop tab (its top, its chip row, a saved listing's bar, card and the card's "How should it
+      # fit?" row), My sizes, a letter brand's page and a
+      # band-and-cup brand's page and Update measurements, light and dark, at the default text and the
+      # largest (UITests/AppPolish464UITests.swift testScreensForDan), on the smallest supported iPhone as
+      # well as the Pro Max and the iPad, from the build above. Each is named
+      # <device>-screen-<screen>-<width>pt-<appearance>-<text>; they are kept with the others (below).
+      # Phase 506 (Dan's brief, 2026-11-15): whenever the app built and its tests finished, even after a UI test
+      # failed (Phase 502's run 3 lost these to one check that counted Amazon's own search box). The job still fails
+      # on that test: the test step's failure stands, and nothing here hides it.
+      - name: The screens for Dan, on the smallest iPhone too
+        if: '!cancelled() && steps.built.outputs.built == ''true'' && steps.built.outputs.finished == ''true'' && !inputs.record_guide && !inputs.mockups && (steps.tests.outcome == ''success'' || steps.built.outputs.room == ''true'')'
+        timeout-minutes: 90
+        id: screens
+        # Phase 502 (Dan, ANSWERS_502_FOCUSED1.md, 2026-11-15): a failure here fails the job. Focused run 43765353193
+        # showed green with seven of these failures, which only screens-failures.txt named: a green check must mean the
+        # screens passed. Its failure is no longer let through; every step after this one runs anyway (always(), !cancelled()), so
+        # the gate, the summary and the pictures are kept as before, and the failures are named in the summary below.
+        env:
+          NSUnbufferedIO: 'YES'
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.device }}" = iPhone ]; then
+            xcrun simctl boot "${{ steps.sim.outputs.smallest }}" || true
+            xcrun simctl bootstatus "${{ steps.sim.outputs.smallest }}" -b
+          fi
+          for attempt in 1 2 3; do
+          xcodebuild test-without-building \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -maximum-concurrent-test-simulator-destinations 1 \
+            ${{ matrix.device == 'iPhone' && format('-destination id={0} -destination id={1}', steps.sim.outputs.smallest, steps.sim.outputs.iphone) || format('-destination id={0}', steps.sim.outputs.ipad) }} \
+            -only-testing:MeasuredSizeUITests/AppPolish464UITests/testScreensForDan \
+            -resultBundlePath "$RUNNER_TEMP/Screens.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/screens.log" | grep --line-buffered -E '^(Test [Ss]uite|Test [Cc]ase|Testing (passed|failed)|.*error:|\*\* )' || true
+            if [ "$attempt" != 3 ] && ! grep '^Test [Ss]uite' "$RUNNER_TEMP/screens.log" > /dev/null; then
+              echo "xcodebuild started no test (the screens): once more in 60 s."; rm -rf "$RUNNER_TEMP/Screens.xcresult"; sleep 60; continue
+            fi
+            break
+          done
+          # Phase 470 (run 106 lost its message): each failure's device, file, line and message, from this
+          # step's own result bundle, in the log, the summary and for-dan/screens-failures.txt (below).
+          if [ -d "$RUNNER_TEMP/Screens.xcresult" ]; then
+            xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/Screens.xcresult" > "$RUNNER_TEMP/screens-tests.json" || true
+            node measured-extension/ios/scripts/screens-failures.js "$RUNNER_TEMP/screens-tests.json" "$RUNNER_TEMP/screens-failures.txt" || true
+          fi
+          grep -q '\*\* TEST EXECUTE SUCCEEDED \*\*' "$RUNNER_TEMP/screens.log"
+
+      # Phase 506: after a failed test, the gate runs only with room left for its 10 minutes and about 5 for the evidence.
+      - name: Minutes left for the gate
+        id: clock
+        if: always()
+        run: |
+          left=$(( 360 - ($(date +%s) - ${JOB_START:-0}) / 60 ))
+          echo "left=$left" >> "$GITHUB_OUTPUT"
+          if [ -n "$JOB_START" ] && [ "$left" -ge 35 ]; then echo "room=true" >> "$GITHUB_OUTPUT"; else echo "room=false" >> "$GITHUB_OUTPUT"; echo "About $left minutes of the job left: too few for the gate."; fi
+
+      # Phase 485 (Dan, 2026-11-13, after Mac run 4, 43450461558): Phase 464's rule as a gate. On the smallest iPhone,
+      # Home shows "Scan a tag in a store" and both guides above the tab bar without scrolling, with no shape chosen,
+      # Close-set and Side-set (the longest name), light and dark (AppPolish464UITests testHomeGuidesFitTheSmallestIPhone).
+      # The screens step above checks it too but is pictures, not a gate, so run 4 passed with the guides under the bar.
+      # This step has no continue-on-error: a miss fails the job. After the screens, so their pictures are made either
+      # way. The variable tells the test it is on the smallest iPhone, so a wider screen fails it rather than skip it.
+      # About 5 minutes; the job's 190 holds the UI tests' 150, the screens' 35 and this only when they don't all run long.
+      # Phase 506: like the screens, whenever the app built and its tests finished, even after a UI test failed.
+      - name: Home on the smallest iPhone, both guides above the tab bar (a gate)
+        if: 'matrix.device == ''iPhone'' && !cancelled() && steps.built.outputs.built == ''true'' && steps.built.outputs.finished == ''true'' && !inputs.record_guide && !inputs.mockups && (steps.tests.outcome == ''success'' || steps.clock.outputs.room == ''true'')'
+        timeout-minutes: 30
+        id: gate
+        env:
+          NSUnbufferedIO: 'YES'
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.device }}" = iPhone ]; then
+            xcrun simctl boot "${{ steps.sim.outputs.smallest }}" || true
+            xcrun simctl bootstatus "${{ steps.sim.outputs.smallest }}" -b
+          fi
+          for attempt in 1 2 3; do
+          TEST_RUNNER_MEASURED_SMALLEST_IPHONE=1 xcodebuild test-without-building \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.smallest }}" \
+            -only-testing:MeasuredSizeUITests/AppPolish464UITests/testHomeGuidesFitTheSmallestIPhone \
+            -resultBundlePath "$RUNNER_TEMP/SmallestHome.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/smallest-home.log" | grep --line-buffered -E '^(Test [Ss]uite|Test [Cc]ase|Testing (passed|failed)|.*error:|\*\* )' || true
+            if [ "$attempt" != 3 ] && ! grep '^Test [Ss]uite' "$RUNNER_TEMP/smallest-home.log" > /dev/null; then
+              echo "xcodebuild started no test (the gate): once more in 60 s."; rm -rf "$RUNNER_TEMP/SmallestHome.xcresult"; sleep 60; continue
+            fi
+            break
+          done
+          if [ -d "$RUNNER_TEMP/SmallestHome.xcresult" ]; then
+            xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/SmallestHome.xcresult" > "$RUNNER_TEMP/smallest-home-tests.json" || true
+            node measured-extension/ios/scripts/screens-failures.js "$RUNNER_TEMP/smallest-home-tests.json" "$RUNNER_TEMP/smallest-home-failures.txt" "The smallest-iPhone gate" || true
+          fi
+          grep -q '\*\* TEST EXECUTE SUCCEEDED \*\*' "$RUNNER_TEMP/smallest-home.log" && grep -qF "testHomeGuidesFitTheSmallestIPhone]' passed" "$RUNNER_TEMP/smallest-home.log"
+
+      # Phase 506: after the failures (named first, above), the run's summary says how the screens and the gate went,
+      # and whether they ran at all.
+      - name: Say in the run's summary what ran
+        if: always()
+        env:
+          TESTS: ${{ steps.tests.outcome }}
+          BUILT: ${{ steps.built.outputs.built }}
+          FINISHED: ${{ steps.built.outputs.finished }}
+          SCREENS: ${{ steps.screens.outcome }}
+          GATE: ${{ steps.gate.outcome }}
+          RAN: ${{ steps.ran.outcome }}
+          SCREENS_ROOM: ${{ steps.built.outputs.room }}
+          GATE_ROOM: ${{ steps.clock.outputs.room }}
+        run: |
+          said() {
+            case "$1" in
+              success) echo "ran and passed" ;;
+              failure) echo "ran and failed" ;;
+              cancelled) echo "was stopped" ;;
+              *) echo "did not run" ;;
+            esac
+          }
+          {
+            echo "### What ran"
+            echo ""
+            if [ "$BUILT" = true ]; then echo "- The app built."; else echo "- The app did not build, or its tests never ran."; fi
+            echo "- The UI tests: $(said "$TESTS")$([ "$FINISHED" = true ] || echo ", and did not finish")."
+            if [ -n "$RAN" ] && [ "$RAN" != skipped ]; then echo "- Every test the focused run named ran on both devices: $([ "$RAN" = success ] && echo yes || echo no)."; fi
+            echo "- The screens for Dan (a failure fails the job): $(said "$SCREENS")$([ "$TESTS" != success ] && [ "$BUILT" = true ] && [ "$FINISHED" = true ] && [ "$SCREENS_ROOM" != true ] && echo ", too little of the job's 360 minutes left")."
+            echo "- The smallest-iPhone gate: $(said "$GATE")$([ "$TESTS" != success ] && [ "$BUILT" = true ] && [ "$FINISHED" = true ] && [ "$GATE_ROOM" != true ] && echo ", too little of the job's 360 minutes left")."
+            if [ "$TESTS" = failure ] && [ "$GATE" = success ]; then echo "- The job fails on the UI tests above."; fi
+            if [ "$SCREENS" = failure ]; then echo "- The job fails on the screens: each failure is named under \"The screens for Dan\" above."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "UI tests: $TESTS; screens: ${SCREENS:-skipped}; gate: ${GATE:-skipped}"
+
+      - name: Check what the app holds
+        if: always()
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/MeasuredSize.app' -maxdepth 6 | head -1)
+          test -n "$app"
+          ext="$app/PlugIns/MeasuredSizeExtension.appex"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          plutil -extract CFBundleIdentifier raw "$ext/Info.plist"
+          plutil -extract MinimumOSVersion raw "$app/Info.plist"
+          plutil -extract CFBundleShortVersionString raw "$app/Info.plist"
+          # The extension holds exactly the Chrome package's files, byte for byte.
+          node measured-extension/ios/scripts/check-bundle.js "$ext" "$app/Calculator" measured-extension/ios/build/staged
+
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/MeasuredSize.xcresult" --output-path "$RUNNER_TEMP/screens" || true
+          # Phase 464: the screens for Dan, in a folder of their own.
+          if [ -d "$RUNNER_TEMP/Screens.xcresult" ]; then
+            mkdir -p "$RUNNER_TEMP/screens/for-dan"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Screens.xcresult" --output-path "$RUNNER_TEMP/screens/for-dan" || true
+            cp "$RUNNER_TEMP/screens.log" "$RUNNER_TEMP/screens/for-dan/" 2>/dev/null || true
+            cp "$RUNNER_TEMP/screens-failures.txt" "$RUNNER_TEMP/screens/for-dan/" 2>/dev/null || true
+          fi
+          # Phase 485: Home on the smallest iPhone (the gate), its pictures and any failure, in a folder of their own.
+          if [ -d "$RUNNER_TEMP/SmallestHome.xcresult" ]; then
+            mkdir -p "$RUNNER_TEMP/screens/smallest-home"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/SmallestHome.xcresult" --output-path "$RUNNER_TEMP/screens/smallest-home" || true
+            cp "$RUNNER_TEMP/smallest-home.log" "$RUNNER_TEMP/screens/smallest-home/" 2>/dev/null || true
+            cp "$RUNNER_TEMP/smallest-home-failures.txt" "$RUNNER_TEMP/screens/smallest-home/" 2>/dev/null || true
+          fi
+          # Phase 420: what the saved Target listing's server answered (each load of the listing is a line).
+          cp "$RUNNER_TEMP/target/server.log" "$RUNNER_TEMP/screens/target-listing-server.log" 2>/dev/null || true
+          ls "$RUNNER_TEMP/screens" || true
+
+      # Phase 406: v7 runs on Node.js 24; v5 ran on Node.js 20, which GitHub is
+      # retiring (the runs warned). Nothing else about the upload changed.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-simulator-${{ github.run_number }}-${{ matrix.device }}
+          path: |
+            ${{ runner.temp }}/screens
+            ${{ runner.temp }}/xcodebuild.log
+            measured-extension/ios/build/staged/staged.json
+          # Phase 438 (Dan, 2026-10-14): 3 days; each phase records its run's files in its findings,
+          # and older artifacts filled the free Actions storage (92 of them, about 5.4 GB).
+          retention-days: 3
+
+      # Phase 461 (Dan, 2026-10-24, before build 97's retry): a run that failed or was stopped keeps all its
+      # evidence: the whole test results bundle (every failure's message and the screenshot XCTest takes at it),
+      # the full test log and the failure list, as their own artifact. Not on a run that passed (storage).
+      - name: Keep a failed run's evidence
+        if: failure() || cancelled()
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          if [ -d "$RUNNER_TEMP/MeasuredSize.xcresult" ]; then
+            ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/MeasuredSize.xcresult" "$RUNNER_TEMP/evidence/MeasuredSize.xcresult.zip" || true
+          else
+            echo "No test results bundle was written." > "$RUNNER_TEMP/evidence/no-xcresult.txt"
+          fi
+          cp "$RUNNER_TEMP/xcodebuild.log" "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/tests.json" "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+          ls -la "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v7
+        if: failure() || cancelled()
+        with:
+          name: ios-evidence-${{ github.run_number }}-${{ matrix.device }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3

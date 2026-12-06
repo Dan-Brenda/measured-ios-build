@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Phase 411: the popup follows the system's light or dark setting (popup.css). -->
+  <meta name="color-scheme" content="light dark" />
+  <title>Measured Size</title>
+  <link rel="stylesheet" href="popup.css" />
+  <script src="src/browserCompat.js"></script>
+</head>
+<body class="popupBody">
+  <div class="card">
+    <!-- Phase 469 (Dan, 2026-11-04): "Saved" at the right of the title's row, in view on the
+         card and on the form, one tap, no added height (src/savedBrasView.js). -->
+    <div class="cardTitleRow">
+      <h1>Measured Size</h1>
+      <button type="button" class="savedListLink" id="savedListLink" hidden>Saved</button>
+    </div>
+
+    <!-- RESULT VIEW: shown once measurements are saved. Hidden (via
+         the "hidden" attribute, toggled from popup.js) until we know
+         we have saved measurements to show. -->
+    <section id="resultView" hidden>
+      <!-- Phase 469: Save, on any card with a size (src/savedBrasView.js). Hidden in a private window, and where the
+           card shows no size. Outside #productMatch, so it adds no block to what the card says.
+           Phase 503 (Dan, 2026-11-15): in the card's top row, at the left, so the name has the full width: in the
+           phone sheets beside "Saved", on a computer and the app's Shop card a short row of its own above the name
+           (popup.css). -->
+
+      <button type="button" class="saveBraButton" id="saveBraButton" hidden><svg class="saveBraHeart" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 20.500s-7.500-4.700-9.300-9.100C1.500 8.300 3.400 5 6.700 5c2.100 0 3.800 1.100 5.300 3 1.500-1.900 3.200-3 5.300-3 3.300 0 5.200 3.300 4 6.400-1.800 4.400-9.300 9.100-9.300 9.100z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="saveBraText">Save</span></button>
+      <!-- Shown only when the active tab is a recognized product page
+           and the content script confidently identified its style. -->
+      <div id="productMatch" hidden>
+        <p class="productName" id="productName"></p>
+        <p class="saveBraError" id="saveBraError" role="status" hidden>This bra couldn't be saved. Try again.</p>
+        <div class="saveBraLimit" id="saveBraLimit" role="status" hidden>
+          <p>You've saved 100 bras, the most this list holds.</p>
+          <button type="button" class="saveBraLimitYes" id="saveBraLimitYes">Remove the oldest and save this one</button>
+          <button type="button" class="linkButton" id="saveBraLimitNo">Not now</button>
+        </div>
+
+        <!-- Visual hierarchy (a later phase's Fix 8, explicit order):
+             1. "Recommended size" label (always shown, unconditionally,
+                above the number — in MARKUP order, not just visually via
+                CSS, so assistive tech reads it correctly)
+             2. Size (largest, most dominant)
+             3. Confidence badge (visually stronger than availability)
+             4. Availability (smaller, secondary; since Phase 289 shown
+                even when there is no stock answer, as "Availability not
+                tracked")
+             5. "Why this size? ›" (plain text link, click-through)
+             6. "Considering another size?" (compact, max two lines)
+             Phase 257: one exception to 1 and 2. A "Not a bra size"
+             result hides both, since there is no size to recommend.
+             Phase 379 (Dan's rule, 2026-09-28): besides the size, the badge
+             and the availability line, at most one short sentence shows
+             without a click (#stockStatusNote, the card line), and only when
+             it changes what she does; the other-brands note is one collapsed
+             line. Nothing else is visible by default. Two notes used to sit
+             between the number and the confidence badge, one confirming
+             that nothing was adjusted and one explaining what moved the
+             number. Both were true and neither was actionable, and the
+             "Why [size]?" disclosure below already answers exactly that
+             question for anyone who wants it. -->
+
+        <!-- Phase 237 (scope item 3c): shown only while the shopper is
+             viewing a size they chose. The headline below is then THEIR size,
+             so the calculated one must stay on screen, labelled as the
+             calculation, with a one-click way back to it. Hidden, and empty,
+             for every calculated result. Above the "Size you chose" label
+             rather than under the number, because nothing sits between the
+             number and the confidence badge (Fix 8's order, pinned by
+             popup.dom.test.html). -->
+        <p class="calculatedSizeLine" id="calculatedSizeLine" hidden><span id="calculatedSizeText"></span> <button type="button" class="linkButton" id="clearSizeOverrideButton">Show my size</button></p>
+        <p class="sizeSubLabel" id="sizeSubLabel">Recommended size</p>
+        <p class="sizeLabel productSizeHeadline" id="productSizeLabel">--</p>
+        <!-- Phase 411 (Dan's decision, 2026-10-09): her base size, once. Where the
+             size above is hers, or the line under the badge already connects it to
+             her size, nothing; otherwise one small line (popup.js
+             showBaseSizeLine()). -->
+        <p class="baseSizeLine" id="baseSizeLine" hidden></p>
+
+        <!-- Confidence badge: no separate "brand-data tier" dot — that
+             signal is folded into this one badge (the top tier comes
+             only from a size chart, a live-verified brand formula or a
+             brand calculator's verified table). Hover/tap shows a small,
+             fixed LEGEND explaining all four tiers, led by a row for a
+             badge that is not a rating (src/chartMatcher.js
+             NON_RATING_LEGEND) — this is a quick-glance
+             detail on the badge itself, distinct from the click-through
+             "Why this size?" disclosure below, which explains THIS
+             specific product. A confidence badge must never sit next to
+             a size that isn't actually purchasable — hidden whenever
+             availability or product-unavailable makes the size non-
+             actionable. -->
+        <div class="signalWrap" id="styleFitSignalWrap">
+          <button type="button" class="signalBadge styleFitBadge" id="styleFitBadge" aria-describedby="ratingReason styleFitPopover" aria-expanded="false">
+            <span class="signalIcon" id="styleFitIcon" aria-hidden="true"></span>
+            <span id="styleFitBadgeText"></span>
+          </button>
+          <!-- Phase 411 (Dan's decision): the rating's main reason in at most six
+               words (src/badgeCopy.js ratingReasonKey()); a tap opens the legend. -->
+          <span class="ratingReason" id="ratingReason" hidden></span>
+          <div class="popover confidenceLegend" id="styleFitPopover" role="tooltip" hidden></div>
+        </div>
+
+        <!-- The always-visible #styleAdjustmentNote that used to sit
+             here is removed. It only ever confirmed the boring case
+             ("No cup adjustment for this push-up style."), firing on
+             every push-up listing whether or not the final size moved,
+             and "How Measured calculated this" already carries the same
+             fact in its "This product's adjustment" step for anyone who
+             clicks through. The note above the confidence badge, under
+             the number, covers the opposite and genuinely interesting
+             case. -->
+        <!-- Phase 52: what the retailer itself says about stock, when it says
+             anything. Reuses the styleAdjustmentNote class rather than adding CSS.
+             Phase 379: the card line, the one short sentence the card shows
+             without a click (src/badgeCopy.js cardLine()): her size in another
+             colour, the closest size in stock, a substitute, between two chart
+             sizes, or the store's own stock words, whichever comes first. -->
+        <p class="styleAdjustmentNote" id="stockStatusNote" hidden></p>
+        <!-- Phase 414 (rule C, Dan's decision at the merge of Phase 409): the
+             store's own fit field, one line, as the store says it ("Nordstrom
+             says the cup runs small."). Never from reviews; it never moves her
+             size. -->
+        <p class="styleAdjustmentNote storeFitNote" id="storeFitNote" hidden></p>
+
+        <!-- Phase 21 Part 1b: the standalone "Not currently available:
+             34G" line that used to sit here is removed. When the
+             headline leads with a substituted size, the "why" sentence
+             below states that fact in prose, and the deep calculation
+             panel carries the full "Calculated need / Recommended (in
+             stock)" breakdown — the same fact in three separate places
+             was the redundancy this removes. -->
+
+        <!-- Availability: three real, distinguishable states (size
+             available / size unavailable with closest shown / the
+             whole product unavailable) — a GATE, not a confidence
+             level, its own icon/color vocabulary entirely, deliberately
+             smaller and more secondary than the confidence badge above. -->
+        <div class="signalWrap availabilitySignalWrap" id="availabilitySignalWrap">
+          <button type="button" class="signalBadge availabilityBadge" id="availabilityBadge" aria-describedby="availabilityPopover" aria-expanded="false">
+            <span class="signalIcon" id="availabilityIcon" aria-hidden="true"></span>
+            <span id="availabilityBadgeText"></span>
+          </button>
+          <span class="popover" id="availabilityPopover" role="tooltip" hidden></span>
+        </div>
+
+        <!-- Phase 416 (Dan's decision, 2026-10-09): scrolls the store's page to
+             the size above and outlines it there for a few seconds. Offered only
+             where that size is exactly one option the page shows
+             (src/sizeOnPage.js); it never clicks, selects or changes anything
+             on the store's page. -->
+        <button type="button" class="showOnPageButton" id="showOnPageButton" hidden>Show me on the page</button>
+
+        <!-- "Why [size]? ›" — a real click affordance (not a
+             detached icon), two levels deep. Level 1: the one-sentence,
+             per-product explanation. Level 2 (its own nested toggle):
+             a linear calculation narrative (Fix 2, this phase) — every
+             remaining technical detail lives here, opt-in, never
+             surfacing by default.
+             Fix 3 (this phase): "Why this size?" -> "Why [actual size]?"
+             — the #whyThisSizeLabel span is set dynamically by
+             popup.js's showProductMatch() to name the real recommended
+             size (e.g. "Why 32D?"), not a generic placeholder. -->
+        <details class="whyThisSize" id="whyThisSizeDetails" hidden>
+          <summary><span id="whyThisSizeLabel">Why this size?</span> <span class="chevron">&rsaquo;</span></summary>
+          <p class="fitExplanation" id="fitExplanation"></p>
+          <!-- Phase 241 (scope item 3h): what to check once it arrives. Shown
+               only for a substitute or a hedged rating; set by popup.js from
+               src/badgeCopy.js's fitCheckTipKey(). -->
+          <p class="fitCheckTip" id="fitCheckTip" hidden></p>
+          <!-- Phase 470 (Dan's answers, 2026-11-04): "How should it fit?", in place, with Back (src/fitGuideView.js). Inside a closed disclosure, so a card says nothing new. -->
+          <button type="button" class="linkButton fitGuideLink" id="fitGuideWhyLink">How should a bra fit? <span class="chevron">&rsaquo;</span></button>
+          <button type="button" class="linkButton fitGuideLink" id="shapeGuideWhyLink">Breast shape guide <span class="chevron">&rsaquo;</span></button>
+          <details class="howCalculated" id="howCalculatedDetails">
+            <summary>How Measured Size calculated this <span class="chevron">&rsaquo;</span></summary>
+            <!-- Fix 2 (this phase): a linear step-by-step narrative
+                 (measurements -> base size -> this product's
+                 adjustment -> recommended [-> source/tier when known]),
+                 not a flat bullet dump — a <dl> is the correct semantic
+                 shape for a sequence of label/value steps. The old
+                 "Confidence: X" line is gone entirely (the confidence
+                 badge above already covers it; restating it here was
+                 redundant). Populated by popup.js's
+                 renderCalculationDetail(). -->
+            <dl class="calculationDetailList" id="calculationDetailList"></dl>
+          </details>
+        </details>
+
+        <!-- Phase 286 (scope item 5b): where else this size is made, when the
+             shopper is on Amazon and cannot buy it here. Deliberately OUTSIDE
+             #whyThisSizeDetails rather than inside it with the Phase 241 tip:
+             the two strongest cases for this line (an out-of-range grid, and a
+             band clamped past this brand's range) are exactly the cases where
+             popup.js hides that whole panel, because nothing on the listing is
+             purchasable. A suggestion that only rendered inside it would be
+             invisible precisely when it is the only actionable thing left to
+             say. Set by popup.js from src/crossRetailerRouting.js and worded by
+             src/badgeCopy.js's crossRetailerSentence(). -->
+        <!-- Phase 379 (Dan's decision): one line, collapsed. The summary is the
+             first of src/badgeCopy.js crossRetailerNoteParts()'s forms that
+             fits one line; opening it lists each brand, its store and ranges,
+             then the rest, and one caveat. -->
+        <details class="crossRetailerNote" id="crossRetailerNote" hidden>
+          <summary><span class="crossRetailerSummary" id="crossRetailerSummary"></span> <span class="chevron">&rsaquo;</span></summary>
+          <p class="crossRetailerLead" id="crossRetailerLead"></p>
+          <ul class="crossRetailerList" id="crossRetailerList"></ul>
+          <p class="crossRetailerCaveat" id="crossRetailerCaveat"></p>
+        </details>
+
+        <!-- Phase 418 (Dan's decision 5, 2026-10-10, and his note of 2026-10-11 from
+             his iPhone): her sister size, one line, in the card space "Choose a
+             different size" had, which moved under More; the card is no taller.
+             Shown where the card shows her own size and the listing carries a
+             sister size of it, with its stock where it was read ("Sister size: 34DD,
+             in stock."). The full list stays under More (popup.js, src/badgeCopy.js
+             sisterSizeLine()). -->
+        <p class="sisterSizeLine" id="sisterSizeLine" hidden></p>
+      </div>
+
+      <!-- Shown when we're on a supported page but couldn't produce a
+           product match (not a bra product, or the page couldn't be
+           read) — the base size below still always works. -->
+        <!-- Phase 22 Fix 2: an honest loading line, shown immediately
+             whenever the content script is still checking this listing.
+             The panel must never be blank while real work is in flight —
+             a blank panel reads as a broken extension, which is exactly
+             how this was reported. -->
+        <p class="productLoading" id="productLoading" hidden></p>
+      <p class="productNote" id="productNote" hidden></p>
+
+      <!-- Phase 411: hidden while a product card shows; its size is then the
+           card's one small base-size line, where it differs (popup.js). -->
+      <div id="baseResult">
+        <p class="baseSizeCaption" id="baseSizeCaption" hidden>Your base size</p>
+        <p class="sizeLabel" id="sizeLabel">--</p>
+        <p class="sizeSub" id="sizeSub"></p>
+        <!-- Phase 460 (Dan's brief, app features, item 4): the size she wears now beside
+             her size, in the app's words (src/measuredNotes.js wearNowLine()), and, more than
+             six months after she measured, one quiet line she can dismiss. Information only:
+             the sizing never reads either. -->
+        <p class="wearNowLine" id="wearNowLine" hidden></p>
+        <p class="measuredAgeLine" id="measuredAgeLine" hidden><span id="measuredAgeText"></span> <button type="button" class="linkButton" id="measuredAgeDismiss">Dismiss</button></p>
+        <!-- Phase 503 (UX-5, RULEBOOK 497.6): away from a listing only (a browser page, or a store's search, category
+             or home page), under her size: where it works, and the way to the list. Never on a listing's card
+             (Phase 379). The words come from ios/shop/stores.json through src/storeDirectory.js (popup.js). -->
+        <p class="whereItWorksLine" id="whereItWorksLine" hidden><span id="whereItWorksText"></span> <button type="button" class="linkButton whereItWorksLink" id="whereItWorksLink"><span id="whereItWorksLinkText"></span> <span class="chevron" aria-hidden="true">&rsaquo;</span></button></p>
+
+        <!-- Always shown once measurements are saved, regardless of
+             whether the current page is a recognized product page —
+             this is part of the base result, not the per-product
+             recommendation. Populated by popup.js's
+             renderGarmentBreakdown(). Fix 4 density-pass audit: this
+             was already a <details> with no `open` attribute, i.e.
+             already collapsed by default — confirmed, no change
+             needed here. -->
+        <!-- Part 3 (a later phase): relocated here from the per-product
+             recommendation card — a real, chart-verified, specifically-
+             reasoned recommendation and this flat, generic, unverified
+             estimate looked equally authoritative sitting on the same
+             card. This is its real home: the base-measurements screen,
+             decoupled from any specific product, honestly labeled as a
+             rough reference rather than a confident recommendation.
+             popup.js hides this element entirely whenever a real
+             per-product match is showing (see showProductMatch()) and
+             restores it otherwise (see resetProductSection()) — never
+             visible on the same screen as a product recommendation. -->
+        <details class="garmentBreakdown" id="garmentBreakdownDetails">
+          <summary>Your size in other bra types</summary>
+          <ul id="garmentBreakdownList"></ul>
+        </details>
+      </div>
+
+      <!-- Phase 404 (Dan's decision, 2026-10-09): on a card that gives no size
+           ("Couldn't verify", "Couldn't identify" and every other note under
+           her base size), "Report a problem" takes the place of "Report a wrong
+           size": the same email flow and consent, written for a problem rather
+           than a size (src/wrongSizeReport.js buildProblemReport()), with the
+           listing's address and the browser's name. popup.js shows exactly one
+           of the two. -->
+      <details class="reportWrongSize" id="reportProblemDetails" hidden>
+        <summary>Report a problem <span class="chevron">&rsaquo;</span></summary>
+        <p class="reportWrongSizeLead">Opens an email to Measured Size with this listing's address and your browser's name. Nothing is sent until you send it.</p>
+        <label class="reportIncludeMeasurements"><input type="checkbox" id="reportProblemIncludeMeasurements" /> Add my measurements</label>
+        <a class="reportWrongSizeLink" id="reportProblemLink" href="#" target="_blank" rel="noopener noreferrer">Write the email &rsaquo;</a>
+      </details>
+
+      <!-- Phase 470 (Dan, 2026-11-05: in the app, the guides can't be hidden): the app's Shop card only, a row
+           in view, above More, where "Report a wrong size" is. Below the stock line and outside #productMatch,
+           so it moves nothing the card says. Hidden everywhere else: the extension stays as built (popup.js). -->
+      <button type="button" class="fitGuideCardRow" id="fitGuideCardRow" aria-label="How should a bra fit?" hidden>How should a bra fit? <span class="chevron" aria-hidden="true">&rsaquo;</span></button>
+
+      <!-- Phase 245 (scope item 3e): the three developer tools below are
+           hidden from shoppers. popup.js shows this group only when
+           chrome.storage.local holds measuredDevMode: true. To turn it on,
+           right-click the open popup, choose Inspect, and run
+           chrome.storage.local.set({ measuredDevMode: true }) in that
+           console, then reopen the popup. Setting it to false (or removing
+           it) hides them again. What each tool does is unchanged; only
+           whether it is shown. -->
+      <div id="devTools" hidden>
+      <!-- The diagnostic capture point. It lives HERE, on the result
+           view's always-rendered footer, because of a real gap found in
+           live testing: it used to sit two disclosures inside "Why this
+           size?", which only exists once extraction has produced a
+           style and size. On the earliest failures (the page gate
+           rejecting a real product, no product signal, extraction
+           throwing) that panel never renders at all, so the one case
+           most in need of a captured diagnostic was the one case where
+           the capture button did not exist.
+
+           This section is shown whenever measurements are saved,
+           independent of any product outcome, so the button is
+           reachable on every failure mode as well as on success.
+
+           The extraction itself runs in the content script's isolated
+           world, so its record is not reachable from the product page's
+           own console without switching DevTools execution contexts.
+           This popup reads the same chrome.storage.local directly. -->
+      <button type="button" class="copyDiagnosticButton" id="copyDiagnosticButton">Copy diagnostic report</button>
+      <!-- Phase 46. When a page names a brand this project has not researched,
+           or publishes real size data, and nothing matched, it is staged
+           locally instead of being read once and discarded. This is the only
+           way that queue ever leaves the browser: a person choosing to copy
+           it. Nothing staged is ever promoted into brands.json automatically,
+           and nothing is transmitted anywhere. -->
+      <button type="button" class="copyDiagnosticButton" id="copyBrandQueueButton">Copy candidate brand queue</button>
+      <!-- Phase 32. Every diagnostic captured for one specific Old Navy
+           product across four phases was served from cache, so several
+           rounds of work reasoned about a replay as if it were current
+           behaviour. Two caches cause that (the stored sizing entry and
+           the content script's in-memory extraction state) and clearing
+           them by hand was the only way to get a live read. This does
+           both in one click. -->
+      <button type="button" class="copyDiagnosticButton" id="forceFreshButton">Re-check this page, ignoring cache</button>
+      <!-- Phase 452 (Dan, 2026-10-20): "Save page for testing". The page as the card
+           read it, scrubbed on the device (src/pageCapture.js), saved as one file the
+           benchmark replays (benchmark/phone-captures.js). In Safari and the app's Shop
+           tab the app keeps it (About, "Saved for testing"); in Chrome and Firefox it is
+           saved as a file. The self-checks' own captures (src/selfChecks.js) are listed
+           below it, each with the check that fired. Nothing is sent anywhere. -->
+      <button type="button" class="copyDiagnosticButton" id="capturePageButton">Save page for testing</button>
+      <p class="devCaptureNote" id="devCaptureNote" role="status" hidden></p>
+      <ul class="devCaptureList" id="devCaptureList" hidden></ul>
+      </div>
+    </section>
+
+    <!-- SAVE CONFIRMATION: a brief, dismissible step shown right after
+         the form is submitted — closes the loop on what was just saved
+         and why this app asked for it, before handing off to the
+         normal result view. -->
+    <section id="saveConfirmation" hidden>
+      <p class="saveConfirmationHeadline">Measurements saved</p>
+      <p class="saveConfirmationDetail" id="saveConfirmationDetail"></p>
+      <!-- Phase 433 (the final audit's S7): what to do next, not how sizing works. -->
+      <p class="saveConfirmationPurpose">Now open a bra listing and click Measured Size there.</p>
+      <button type="button" id="continueButton">Continue &rsaquo;</button>
+    </section>
+
+    <!-- FORM VIEW: shown the first time (no saved measurements yet)
+         and again whenever the user clicks "Edit measurements". -->
+    <section id="formView" hidden>
+      <!-- Phase 406: the first time (nothing saved yet), a way to the
+           step-by-step guide for this browser (the compatibility layer's
+           measuredHelpPage(); popup.js opens it in a new tab). -->
+      <p class="firstOpenHelp" id="firstOpenHelp" hidden>New here? <a href="https://measuredsize.com/help/" id="firstOpenHowToUseLink">How to use</a></p>
+      <!-- Part 1 (a later phase's density pass): a simple in/cm toggle.
+           Selecting a unit only changes placeholder examples and the
+           native min/max/step bounds for sane browser-level validation
+           — it never requires entering both units. The conversion back
+           to inches happens once, at submit time (see popup.js's submit
+           handler) — this is the ONLY place a non-inches value is ever
+           converted; fitEngine.js and everything downstream of it only
+           ever sees inches, exactly as before this phase. -->
+      <div class="unitToggle" role="radiogroup" aria-label="Measurement unit">
+        <label class="unitToggleOption">
+          <input type="radio" name="unit" id="unitInches" value="in" checked />
+          <span>Inches</span>
+        </label>
+        <label class="unitToggleOption">
+          <input type="radio" name="unit" id="unitCm" value="cm" />
+          <span>cm</span>
+        </label>
+      </div>
+
+      <!-- Phase 411 (Dan's decision, 2026-10-09): "How do I measure?", on the
+           first-open form and on Edit measurements, opening in place: one simple
+           drawing and one sentence each for underbust and bust, in the method
+           page's words (release/site/how-it-works.html). The drawings are line
+           illustrations in the measuring guide's own style since Phase 384 (a
+           level loop of tape; no photographs of bodies), drawn in the card's
+           colours so they follow dark mode. Closed until tapped. Phase 415 (Dan's
+           decision 8, 2026-10-10): a simple line drawing of a natural woman's
+           torso, front on, with soft hourglass curves (neck, shoulders, the bust's
+           soft undersides, waist and hips), the same in the app and on the site's
+           calculator. -->
+      <details class="howToMeasure" id="howToMeasureDetails">
+        <summary>How do I measure? <span class="chevron">&rsaquo;</span></summary>
+        <div class="measureStep">
+          <svg class="measureFigure" viewBox="0 0 80 80" width="64" height="64" aria-hidden="true" focusable="false">
+            <path class="measureFigureBody" d="M34 3 C 34 8, 31.5 10.5, 25 11.5 C 18.5 12.5, 15 15.5, 14.2 21.5 L 13.6 27 M46 3 C 46 8, 48.5 10.5, 55 11.5 C 61.5 12.5, 65 15.5, 65.8 21.5 L 66.4 27 M17.6 23.5 C 16.4 32, 16.8 39.5, 19.6 47 C 22.4 54.5, 22.2 59.5, 18.8 66.5 C 16.4 71.5, 15.8 75.5, 16.2 79 M62.4 23.5 C 63.6 32, 63.2 39.5, 60.4 47 C 57.6 54.5, 57.8 59.5, 61.2 66.5 C 63.6 71.5, 64.2 75.5, 63.8 79" />
+            <path class="measureFigureBust" d="M20.5 32 C 21 39.5, 25 43, 30 43 C 33.6 43, 36.2 41.4, 37.6 39.2 M59.5 32 C 59 39.5, 55 43, 50 43 C 46.4 43, 43.8 41.4, 42.4 39.2 M40 61 L 40 62.6" />
+            <path class="measureFigureTapeBack" d="M18.4 46.5 A 21.6 3.2 0 0 1 61.6 46.5" />
+            <path class="measureFigureTape" d="M18.4 46.5 A 21.6 3.2 0 0 0 61.6 46.5" />
+          </svg>
+          <p><strong>Underbust:</strong> snug around your ribcage, just under your bust, after breathing out.</p>
+        </div>
+        <div class="measureStep">
+          <svg class="measureFigure" viewBox="0 0 80 80" width="64" height="64" aria-hidden="true" focusable="false">
+            <path class="measureFigureBody" d="M34 3 C 34 8, 31.5 10.5, 25 11.5 C 18.5 12.5, 15 15.5, 14.2 21.5 L 13.6 27 M46 3 C 46 8, 48.5 10.5, 55 11.5 C 61.5 12.5, 65 15.5, 65.8 21.5 L 66.4 27 M17.6 23.5 C 16.4 32, 16.8 39.5, 19.6 47 C 22.4 54.5, 22.2 59.5, 18.8 66.5 C 16.4 71.5, 15.8 75.5, 16.2 79 M62.4 23.5 C 63.6 32, 63.2 39.5, 60.4 47 C 57.6 54.5, 57.8 59.5, 61.2 66.5 C 63.6 71.5, 64.2 75.5, 63.8 79" />
+            <path class="measureFigureBust" d="M20.5 32 C 21 39.5, 25 43, 30 43 C 33.6 43, 36.2 41.4, 37.6 39.2 M59.5 32 C 59 39.5, 55 43, 50 43 C 46.4 43, 43.8 41.4, 42.4 39.2 M40 61 L 40 62.6" />
+            <path class="measureFigureTapeBack" d="M15.4 37.5 A 24.6 3.2 0 0 1 64.6 37.5" />
+            <path class="measureFigureTape" d="M15.4 37.5 A 24.6 3.2 0 0 0 64.6 37.5" />
+          </svg>
+          <p><strong>Bust:</strong> around the fullest part of your bust, with the tape flat.</p>
+        </div>
+      </details>
+
+      <form id="measurementForm">
+        <label for="underbustInput">
+          Underbust
+          <span class="hint">Measure snugly, directly under your bust.</span>
+        </label>
+        <input
+          type="number"
+          id="underbustInput"
+          name="underbust"
+          step="0.01"
+          min="20"
+          max="60"
+          placeholder="e.g. 34.25"
+          required
+        />
+
+        <label for="bustInput">
+          Bust
+          <span class="hint">Measure around the fullest part of your bust.</span>
+        </label>
+        <input
+          type="number"
+          id="bustInput"
+          name="bust"
+          step="0.01"
+          min="20"
+          max="70"
+          placeholder="e.g. 38.50"
+          required
+        />
+
+        <!-- Phase 460 (Dan's brief, app features, item 4; the addendum, item 15): optional,
+             one row beside her measurements, the bra size she buys today, saved with them in
+             this browser only. Not in Safari on iPhone and iPad (or the app's Shop tab), whose
+             card doesn't change; the Measured Size app asks for it there (popup.js). -->
+        <fieldset class="wearNowField" id="wearNowField">
+          <legend id="wearNowLegend">The size you wear now <span class="wearNowOptional">(optional)</span></legend>
+          <select id="wearNowBand" aria-label="Band you wear now"><option value="">Band</option></select>
+          <select id="wearNowCup" aria-label="Cup you wear now"><option value="">Cup</option></select>
+        </fieldset>
+
+        <p class="errorText" id="errorText" hidden></p>
+
+        <div class="formActions">
+          <button type="submit">Save measurements</button>
+          <button type="button" id="cancelButton" hidden>Cancel</button>
+        </div>
+      </form>
+      <!-- Phase 384: everything Measured keeps is on this device, and this
+           deletes all of it (chrome.storage.local and .session), after a
+           second press. Shown on an edit, when there is something saved. -->
+      <!-- Phase 384: the disclosure Google asks to be prominent (Limited Use, 2026): what Measured keeps, and where. PRIVACY_POLICY.md has the rest. -->
+      <!-- Phase 470: on Edit measurements only, never the first-run form (popup.js showFormView()). -->
+      <button type="button" class="linkButton fitGuideLink" id="fitGuideFormLink" hidden>How should a bra fit? <span class="chevron">&rsaquo;</span></button>
+      <button type="button" class="linkButton fitGuideLink" id="shapeGuideFormLink" hidden>Breast shape guide <span class="chevron">&rsaquo;</span></button>
+      <button type="button" class="deleteDataButton" id="deleteDataButton" hidden>Delete my saved data</button>
+    </section>
+
+    <!-- Phase 469: the Saved list, opened in place from "Saved" (src/savedBrasView.js draws it). -->
+    <section id="savedView" hidden>
+      <div class="savedHeading">
+        <button type="button" class="savedBackButton" id="savedBackButton">&lsaquo; Back</button>
+        <h2 id="savedHeadingText">Saved bras</h2>
+      </div>
+      <p class="savedPrivateLine" id="savedPrivateLine" hidden>This is a private window, so nothing can be saved here. Bras you saved in a regular window are below.</p>
+      <p class="savedCouldNotOpen" id="savedCouldNotOpen" hidden>Your saved bras couldn't be opened right now. Close this and try again.</p>
+      <p class="savedEmpty" id="savedEmpty" hidden>Nothing saved yet. Open a bra, then tap Save on its card, and it will wait here.</p>
+      <ul class="savedList" id="savedList" aria-labelledby="savedHeadingText" hidden></ul>
+      <p class="savedUnderList" id="savedUnderList" hidden>This is what your card said the day you saved each one. Open one to read it fresh.</p>
+      <p class="savedWhereLine" id="savedWhereLine"></p>
+      <button type="button" class="deleteDataButton savedClearButton" id="savedClearButton" hidden>Clear all</button>
+    </section>
+
+    <!-- Phase 503 (UX-5, RULEBOOK 497.6): "Where it works", opened in place from "See where it works", with Back:
+         Dan's seven names, the search ("Find your store"; typing filters, a tap opens) and every store A to Z with its line.
+         No Go: on a computer any other address goes in the browser's own address bar (Dan, ANSWERS_503.md).
+         A row opens the store in a new tab (no permission). Drawn by popup.js from src/storeDirectory.js. -->
+    <section id="whereView" hidden>
+      <div class="savedHeading">
+        <button type="button" class="savedBackButton" id="whereBackButton"></button>
+        <h2 id="whereHeadingText"></h2>
+      </div>
+      <p class="whereNames" id="whereNames"></p>
+      <div class="whereSearch" id="whereSearch" role="search">
+        <input type="search" id="whereSearchInput" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="whereSearchHint" />
+        <span id="whereSearchHint" hidden></span>
+      </div>
+      <p class="whereNoMatch" id="whereNoMatch" role="status" hidden></p>
+      <ul class="whereList" id="whereList" aria-labelledby="whereHeadingText"></ul>
+    </section>
+
+    <!-- Phase 470: "How should it fit?", F1 to F16 (src/fitGuide.js holds the words, src/fitGuideView.js draws it). -->
+    <section id="fitView" hidden>
+      <div class="savedHeading">
+        <button type="button" class="savedBackButton" id="fitBackButton">&lsaquo; Back</button>
+        <h2 id="fitHeadingText"></h2>
+      </div>
+      <p class="fitLine" id="fitIntro"></p>
+      <p class="fitLine" id="fitFirstStep"></p>
+      <div id="fitSigns"></div>
+      <p class="fitNote" id="fitWirePoke"></p>
+      <p class="fitNote" id="fitDoctor"></p>
+      <p class="fitNote" id="fitLastLine"></p>
+    </section>
+
+    <!-- Phase 470: the Breast shape guide (src/shapeGuide.js holds the words, src/shapeGuideView.js draws it). -->
+    <section id="shapeView" hidden>
+      <div class="savedHeading">
+        <button type="button" class="savedBackButton" id="shapeBackButton">&lsaquo; Back</button>
+        <h2 id="shapeHeadingText"></h2>
+      </div>
+      <div id="shapeListPart">
+        <p class="fitLine" id="shapeTop"></p>
+        <div id="shapeList"></div>
+        <p class="fitNote" id="shapeUnder"></p>
+        <p class="fitNote" id="shapeExit"></p>
+      </div>
+      <div id="shapeCard" hidden></div>
+    </section>
+
+    </details>
+    <!-- Phase 411 (Dan's decision, 2026-10-09): two actions stay in view on a
+         card ("Why ...?" and "Choose a different size"); the rest are behind
+         this one row, which opens in place: See nearby sizes, Edit
+         measurements, Report a wrong size, Bra terms and How to use, each
+         shown only where it applies (popup.js syncMoreRow()). On a card that
+         gives no size, "Report a problem" stays in view, above. On the
+         measurement form the row holds Bra terms and How to use. -->
+    <!-- Phase 418 (Dan, 2026-10-11): "Choose a different size" is in this row now,
+         after See nearby sizes, so "Why ...?" is the one action left on the card. -->
+    <details class="moreRow" id="moreDetails">
+      <summary>More <span class="chevron">&rsaquo;</span></summary>
+      <div class="moreList">
+        <!-- This phase's Fix 7: an optional, click-only path to real
+             nearby-size alternatives (a true sister-size trade and a
+             same-band cup swap) — available uniformly whenever
+             anything is actionable at all (exact, substituted, or
+             approximate alike), not gated by confidence or boundary-
+             nearness. Phase 17 correctly removed the OLD behavior of
+             always showing this pair inline (a guaranteed-generic
+             restatement for most products — see sizeAvailability.js's
+             selectAlternateCandidates() for the full root-cause
+             writeup), but that left a confident, exact-match product
+             with literally no path to it at all. This restores real
+             exploration as an explicit, secondary action instead:
+             never shown inline by default, never competing visually
+             with the primary recommendation above it. -->
+        <button type="button" class="seeNearbySizesLink" id="seeNearbySizesLink" hidden><span id="seeNearbySizesLabel">See nearby sizes</span> <span class="chevron">&rsaquo;</span></button>
+        <div class="considerAnotherSize" id="considerAnotherSize" hidden>
+          <p class="considerAnotherSizeLabel" id="considerAnotherSizeLabel">Nearby sizes</p>
+          <ul class="alternateSizeList" id="alternateSizeList"></ul>
+        </div>
+        <!-- Phase 418 (Dan, 2026-10-11): under More since this phase, its card space
+             given to her sister size's line.
+             Phase 237 (scope item 3c): "Choose a different size", the
+             override. Different from "Edit measurements", which re-runs the
+             calculation: this picks a SIZE and shows what this listing says
+             about it (stock, confidence, nearby sizes, each recomputed for
+             that size by src/sizeOverride.js) on top of the calculation,
+             never instead of it. Click-only and collapsed, the same weight as
+             "See nearby sizes" above; offered only when something here is
+             actionable and the calculated size is a real size to step from.
+             Band/cup listings get a band and a cup list, letter-sized ones a
+             single letter list. Phase 318: the hint under it says why a
+             shopper would use it (badgeCopy.js's CHOOSE_SIZE_HINT_TEXT),
+             shown while no choice is active. Phase 379: at the top of the
+             picker, behind the click, not under the link. -->
+        <button type="button" class="seeNearbySizesLink" id="chooseSizeLink" hidden><span id="chooseSizeLabel">Choose a different size</span> <span class="chevron">&rsaquo;</span></button>
+        <div class="sizeOverridePicker" id="sizeOverridePicker" hidden>
+          <p class="chooseSizeHint" id="chooseSizeHint" hidden></p>
+          <label class="sizeOverrideField" id="overrideBandField">Band
+            <select id="overrideBandSelect"></select>
+          </label>
+          <label class="sizeOverrideField" id="overrideCupField">Cup
+            <select id="overrideCupSelect"></select>
+          </label>
+          <label class="sizeOverrideField" id="overrideAlphaField" hidden>Size
+            <select id="overrideAlphaSelect"></select>
+          </label>
+          <button type="button" class="sizeOverrideApply" id="applySizeOverrideButton">Show this size</button>
+        </div>
+        <button type="button" class="moreItem" id="editButton">Edit measurements</button>
+        <!-- Phase 416 (Dan's decision, 2026-10-09): the size pill on phones
+             (src/sizePill.js), offered only in Safari on iPhone and iPad and
+             Firefox for Android. On unless she turns it off; only "off" is
+             saved (measuredSizePillOff). -->
+        <label class="sizePillSetting" id="sizePillSetting" hidden><input type="checkbox" id="sizePillToggle" checked /> <span>Size pill on bra listings <span class="sizePillHint">On Target</span></span></label>
+        <!-- Phase 384: "Report a wrong size", the first real fit feedback. The
+             link opens her own email program with a message to Measured written
+             out: the listing's address, the size shown and the browser's name (src/wrongSizeReport.js).
+             Her measurements go in only if she ticks the box. Measured sends
+             nothing itself. -->
+        <details class="reportWrongSize" id="reportWrongSizeDetails">
+          <summary>Report a wrong size <span class="chevron">&rsaquo;</span></summary>
+          <p class="reportWrongSizeLead">Opens an email to Measured Size with this listing's address, the size shown and your browser's name. Nothing is sent until you send it.</p>
+          <label class="reportIncludeMeasurements"><input type="checkbox" id="reportIncludeMeasurements" /> Add my measurements</label>
+          <a class="reportWrongSizeLink" id="reportWrongSizeLink" href="#" target="_blank" rel="noopener noreferrer">Write the email &rsaquo;</a>
+        </details>
+        <details class="braTerms" id="braTermsDetails">
+          <summary>Bra terms <span class="chevron">&rsaquo;</span></summary>
+          <dl class="braTermsList">
+            <dt>Band</dt>
+            <dd>The stretchy strip that circles your ribcage and gives the bra most of its support. It is the number in a size like 34C.</dd>
+            <dt>Cup</dt>
+            <dd>The part that holds each breast. The letter reflects how much bigger your bust is than your band, so the same letter holds more on a larger band: a 38C cup is bigger than a 32C.</dd>
+            <dt>Center gore</dt>
+            <dd>The small panel at the front that joins the two cups.</dd>
+            <dt>Wings</dt>
+            <dd>The sides of the band, running from the edge of each cup around to the hooks at the back.</dd>
+            <dt>Underwire</dt>
+            <dd>A curved wire sewn in under each cup that follows the crease beneath the breast. A wire-free bra shapes and supports without one.</dd>
+          </dl>
+          <p class="braTermsHeading">Strap styles</p>
+          <dl class="braTermsList">
+            <dt>Standard</dt>
+            <dd>One strap over each shoulder, usually adjustable.</dd>
+            <dt>Convertible</dt>
+            <dd>Straps that unclip and reattach in other ways, such as crossed at the back, around the neck or over one shoulder.</dd>
+            <dt>Racerback</dt>
+            <dd>Straps that join between the shoulder blades, which keeps them from sliding off the shoulders.</dd>
+            <dt>Halter</dt>
+            <dd>A strap, or a pair of straps, that fastens behind the neck.</dd>
+            <dt>Strapless</dt>
+            <dd>No straps at all. The band and a gripping top edge hold the bra in place.</dd>
+          </dl>
+        </details>
+        <!-- Phase 406: the step-by-step guide for this browser. -->
+        <p class="howToUse moreItem"><a href="https://measuredsize.com/help/" id="howToUseLink">How to use <span class="chevron">&rsaquo;</span></a></p>
+      </div>
+    </details>
+  </div>
+
+  <!--
+    Load order matters: fitEngine.js must load first (styleAdjustment.js
+    and brandFormula.js both need its CUP_LETTERS/VALID_BANDS/functions
+    in scope), then the rest before popup.js, which calls all of their
+    functions as globals (see the comment at the top of
+    styleAdjustment.js for why this works across separate <script> tags).
+  -->
+  <script src="src/sizingConstants.js"></script>
+  <script src="src/fitEngine.js"></script>
+  <!-- Phase 460: after fitEngine.js, whose ladders it reads. -->
+  <script src="src/measuredNotes.js"></script>
+  <script src="src/sizeLabelReader.js"></script>
+  <!-- Phase 478: after sizeLabelReader.js, which it reads with; a brand's own European labels and its band range in US bands. -->
+  <script src="src/europeanBandLabels.js"></script>
+  <script src="src/measurementValidation.js"></script>
+  <script src="src/featureFlags.js"></script>
+  <script src="src/popupPanelState.js"></script>
+  <script src="src/extractionDiagnostics.js"></script>
+  <script src="src/brandMatcher.js"></script>
+  <script src="src/brandCandidateQueue.js"></script>
+  <script src="src/magnitudeParser.js"></script>
+  <script src="src/fitInstructionParser.js"></script>
+  <script src="src/cupInstructionParser.js"></script>
+  <script src="src/chartMatcher.js"></script>
+  <script src="src/letterConsensus.js"></script>
+  <script src="src/styleAdjustment.js"></script>
+  <!-- Phase 149: brandFormula.js reads a declaring brand's grid letters through cupLadder.js. -->
+  <script src="src/cupLadder.js"></script>
+  <!-- Phase 509: the bust reader (src/bustReader.js) over the swim and underwear engine; both read cupLadder.js above. -->
+  <script src="src/bodySizing.js"></script>
+  <script src="src/bustReader.js"></script>
+  <script src="src/garmentCard.js"></script>
+  <script src="src/addHipsPiece.js"></script>
+  <script src="src/brandFormula.js"></script>
+  <script src="src/cupDisplay.js"></script>
+  <!-- Phase 239: after cupDisplay.js, whose readSelectorLabel() it calls as a global. -->
+  <script src="src/shopifyVariantFeed.js"></script>
+  <script src="src/sizeAvailability.js"></script>
+  <script src="src/alphaSizeAvailability.js"></script>
+  <!-- Phase 237: after both availability readers, which it calls as globals. -->
+  <script src="src/sizeOverride.js"></script>
+  <script src="src/garmentTypeSizing.js"></script>
+  <script src="src/stockStatus.js"></script>
+  <script src="src/crossRetailerRouting.js"></script>
+  <script src="src/badgeCopy.js"></script>
+  <script src="src/decideAnswer.js"></script>
+  <!-- Phase 384: what the popup puts on the page on her click (activeTab). -->
+  <script src="src/listingAddress.js"></script>
+  <script src="src/pageScripts.js"></script>
+  <script src="src/wrongSizeReport.js"></script>
+  <!-- Phase 469: Saved bras, after the files whose functions they call. -->
+  <script src="src/savedBras.js"></script>
+  <script src="src/savedBrasView.js"></script>
+  <!-- Phase 503 (UX-5): the store directory, for "Where it works" away from a listing. -->
+  <script src="src/storeDirectory.js"></script>
+  <!-- Phase 470: "How should it fit?". -->
+  <script src="src/guideArt.js"></script>
+  <script src="src/fitGuide.js"></script>
+  <script src="src/fitGuideView.js"></script>
+  <!-- Phase 470: the Breast shape guide. Nothing the card draws reads it. -->
+  <script src="src/shapeGuide.js"></script>
+  <script src="src/shapeGuideView.js"></script>
+  <!-- Phase 452: developer mode only (popup.js calls them only with measuredDevMode on). -->
+  <script src="src/selfChecks.js"></script>
+  <script src="src/devCapture.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

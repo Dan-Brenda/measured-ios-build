@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "Measured Size",
+  "version": "1.1.0",
+  "description": "Enter your measurements once. See your size on bra, swim and underwear listings, in that store's own labels.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Measured Size: your size on this listing",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/cardOpener.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.gap.com/*"
+      ],
+      "js": [
+        "src/sizingConstants.js",
+        "src/fitEngine.js",
+        "src/sizeLabelReader.js",
+        "src/europeanBandLabels.js",
+        "src/productExtractor.js",
+        "src/brandMatcher.js",
+        "src/brandCandidateQueue.js",
+        "src/styleClassifier.js",
+        "src/sizeDataExtractor.js",
+        "src/listingSizeChart.js",
+        "src/cupLetterSequence.js",
+        "src/cupDisplay.js",
+        "src/shopifyVariantFeed.js",
+        "src/retailerProductData.js",
+        "src/fitInstructionParser.js",
+        "src/cupInstructionParser.js",
+        "src/localSizingCache.js",
+        "src/extractionDiagnostics.js",
+        "src/stockStatus.js",
+        "src/pageGate.js",
+        "src/domTrigger.js",
+        "src/listingAddress.js",
+        "src/sizeOnPage.js",
+        "siteAdapters.js",
+        "retailerAdapters/victoriasSecret.js",
+        "retailerAdapters/oldNavy.js",
+        "retailerAdapters/target.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.target.com/*"
+      ],
+      "js": [
+        "src/pageChildStock.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.target.com/*"
+      ],
+      "js": [
+        "src/sizePill.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "brands.json"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

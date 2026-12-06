@@ -1,0 +1,334 @@
+{
+ "body": "32/38",
+ "your": "32DDD",
+ "measured": "32\" underbust, 38\" bust",
+ "general": null,
+ "count": "159 of 187 brands make your size. The biggest brands come first, then A to Z.",
+ "first": [
+  {
+   "id": "victorias_secret",
+   "name": "Victoria's Secret",
+   "accessibility": "Victoria's Secret. 32DDD, Strong Match. Matches Victoria's Secret's own sizing. Letter sizes, Curvy XS, Strong Match. Matches Victoria's Secret's size chart."
+  },
+  {
+   "id": "auden_target",
+   "name": "Auden (Target)",
+   "accessibility": "Auden (Target). 32DDD, Strong Match. Standard US sizes."
+  },
+  {
+   "id": "vanity_fair",
+   "name": "Vanity Fair",
+   "accessibility": "Vanity Fair. 32DDD, Strong Match. Standard US sizes. Letter sizes, L, Fair Match. Nearest size the chart reaches."
+  }
+ ],
+ "search": "glamorise",
+ "brand": {
+  "id": "glamorise",
+  "name": "Glamorise",
+  "size": "32F",
+  "own": "32DDD",
+  "badge": "Strong Match",
+  "connection": "Your 32DDD is 32F in Glamorise's own cup letters.",
+  "accessibility": "Glamorise. 32F, your 32DDD, Strong Match. Its own cup letters.",
+  "whyTitle": "Why 32F?",
+  "why": "Your 32DDD is 32F in Glamorise's own cup letters. Glamorise's F is the standard US DDD. Your size here is 32F.",
+  "sisters": [
+   "30G",
+   "34DD"
+  ]
+ },
+ "edit": {
+  "underbust": "34",
+  "bust": "41",
+  "your": "34G",
+  "measured": "34\" underbust, 41\" bust"
+ },
+ "notMade": {
+  "title": "Not made in your size (28)",
+  "search": "lilyette",
+  "id": "lilyette",
+  "name": "Lilyette by Bali",
+  "accessibility": "Lilyette by Bali. Not made in your size: their bands start at 34."
+ },
+ "letters": {
+  "search": "warner",
+  "id": "warners",
+  "shown": "Not carried here",
+  "why": "Warner's letter sizes stop at DD cups, so your 32DDD isn't one of its sizes."
+ },
+ "tip": {
+  "search": "vanity fair",
+  "id": "vanity_fair",
+  "tip": "When it arrives, check that the band lies flat and stays in place when you raise your arms, and that the cups cover you smoothly without gaping at the top or spilling over the edges. If it slides up or gapes, a size down may suit you, and if it digs in or you spill over, a size up may."
+ },
+ "refused": {
+  "underbust": "38",
+  "bust": "32",
+  "message": "Bust should be larger than underbust. Double check your measurements."
+ },
+ "wearNow": [
+  {
+   "worn": "34C",
+   "line": "You've been buying 34C. Your Measured Size is 32DDD."
+  },
+  {
+   "worn": "34DD",
+   "line": "You've been buying 34DD, your sister size: same cups, one band looser. Your Measured Size is 32DDD."
+  },
+  {
+   "worn": "32DDD",
+   "line": "You've been buying 32DDD, your Measured Size."
+  }
+ ],
+ "share": {
+  "search": "glamorise",
+  "ids": [
+   "glamorise",
+   "victorias_secret"
+  ],
+  "text": "My bra sizes, from Measured Size\nVictoria's Secret: 32DDD (Strong Match); letter sizes: Curvy XS\nGlamorise: 32F (Strong Match)\nFind your size at measuredsize.com"
+ },
+ "groups": {
+  "tab": "bras",
+  "section": "bandCup",
+  "sizes": [
+   "size:32DDD",
+   "size:32F",
+   "size:32E"
+  ],
+  "card": {
+   "key": "size:32DDD",
+   "label": "32DDD, 73 brands",
+   "badges": [
+    "Strong Match",
+    "Good Match"
+   ],
+   "more": [
+    "+55 more",
+    null
+   ],
+   "moreLargest": [
+    "+60 more",
+    "+5 more"
+   ]
+  },
+  "chip": {
+   "id": "victorias_secret",
+   "label": "Victoria's Secret, 32DDD, Strong Match"
+  },
+  "hidden": {
+   "id": "ambrielle",
+   "badge": 0
+  },
+  "other": {
+   "section": "bandCup",
+   "id": "maison_lejaby",
+   "label": "Maison Lejaby, 85F, your 32DDD, Strong Match."
+  },
+  "othersTitle": "Other sizes",
+  "refusedTitle": "Brands without your size (48)",
+  "refused": {
+   "id": "hanes",
+   "label": "Hanes, Not carried here, Their bands start at 34."
+  }
+ },
+ "garments": {
+  "body": "32/38/29/40.5",
+  "swim": {
+   "tab": "swim",
+   "section": "swim_top",
+   "sizes": [
+    "size:L",
+    "size:M",
+    "size:XL",
+    "size:12",
+    "size:10"
+   ],
+   "card": {
+    "key": "size:L",
+    "label": "L, 21 brands",
+    "badges": [
+     "Strong Match",
+     "Good Match"
+    ],
+    "more": [
+     "+2 more",
+     "+1 more"
+    ],
+    "moreLargest": [
+     "+7 more",
+     "+6 more"
+    ]
+   },
+   "chip": {
+    "id": "anne_cole",
+    "label": "Anne Cole, L, Strong Match"
+   },
+   "hidden": {
+    "id": "tommy_bahama",
+    "badge": 0
+   },
+   "other": {
+    "section": "swim_top",
+    "id": "bond_eye",
+    "label": "Bond-Eye, M/L, Good Match."
+   },
+   "othersTitle": "Other sizes",
+   "refusedTitle": "Brands without your size (1)",
+   "refused": {
+    "id": "victorias_secret",
+    "label": "Victoria's Secret, Top, Not on their chart."
+   }
+  },
+  "underwear": {
+   "tab": "underwear",
+   "section": "underwear",
+   "sizes": [
+    "size:M",
+    "size:L",
+    "size:7"
+   ],
+   "card": {
+    "key": "size:M",
+    "label": "M, 16 brands",
+    "badges": [
+     "Strong Match",
+     "Good Match"
+    ],
+    "more": [
+     null,
+     null
+    ],
+    "moreLargest": [
+     "+5 more",
+     "+3 more"
+    ]
+   },
+   "chip": {
+    "id": "ambrielle",
+    "label": "Ambrielle, M, Strong Match"
+   },
+   "hidden": null,
+   "other": {
+    "section": "underwear",
+    "id": "aubade",
+    "label": "Aubade, 3, Strong Match."
+   },
+   "othersTitle": "Other sizes",
+   "refusedTitle": "Brands without your size (1)",
+   "refused": {
+    "id": "just_my_size",
+    "label": "Just My Size, Not on their chart."
+   }
+  },
+  "list": {
+   "bras": {
+    "count": "187 brands",
+    "first": {
+     "id": "victorias_secret",
+     "label": "Victoria's Secret, 32DDD, Strong Match, Letter sizes: Curvy XS."
+    },
+    "yours": "32DDD",
+    "strongYours": {
+     "count": "83 brands",
+     "first": {
+      "id": "victorias_secret",
+      "label": "Victoria's Secret, 32DDD, Strong Match, Letter sizes: Curvy XS."
+     },
+     "az": {
+      "id": "adore_me",
+      "label": "Adore Me, 32DDD, Strong Match."
+     }
+    },
+    "azButton": "Sort: A to Z",
+    "az": {
+     "id": "ninety_degree_by_reflex",
+     "label": "90 Degree by Reflex, L, Good Match."
+    },
+    "goodFair": {
+     "count": "48 brands",
+     "sorts": {
+      "popular": {
+       "button": "Sort: Popular",
+       "count": "48 brands",
+       "rows": [
+        {
+         "id": "vanity_fair",
+         "label": "Vanity Fair, L, Fair Match, 32DDD."
+        },
+        {
+         "id": "ninety_degree_by_reflex",
+         "label": "90 Degree by Reflex, L, Good Match."
+        }
+       ]
+      },
+      "size": {
+       "button": "Sort: Size",
+       "count": "48 brands",
+       "rows": [
+        {
+         "id": "all_in_motion",
+         "label": "All in Motion, M, Fair Match."
+        },
+        {
+         "id": "ambrielle",
+         "label": "Ambrielle, M, Fair Match, 32DDD."
+        }
+       ]
+      },
+      "az": {
+       "button": "Sort: A to Z",
+       "count": "48 brands",
+       "rows": [
+        {
+         "id": "ninety_degree_by_reflex",
+         "label": "90 Degree by Reflex, L, Good Match."
+        },
+        {
+         "id": "all_in_motion",
+         "label": "All in Motion, M, Fair Match."
+        }
+       ]
+      },
+      "rating": {
+       "button": "Sort: Rating",
+       "count": "48 brands",
+       "rows": [
+        {
+         "id": "ninety_degree_by_reflex",
+         "label": "90 Degree by Reflex, L, Good Match."
+        },
+        {
+         "id": "bluebella",
+         "label": "Bluebella, 32DDD, Good Match, Letter sizes: S."
+        }
+       ]
+      }
+     }
+    },
+    "strong": {
+     "count": "91 brands",
+     "first": {
+      "id": "victorias_secret",
+      "label": "Victoria's Secret, 32DDD, Strong Match, Letter sizes: Curvy XS."
+     }
+    },
+    "empty": {
+     "title": "No brands match",
+     "line": "Try fewer filters.",
+     "button": "Clear filters"
+    }
+   },
+   "swim": {
+    "count": "61 brands",
+    "tops": {
+     "count": "48 brands",
+     "first": {
+      "id": "adore_me",
+      "label": "Adore Me, Top, M, Strong Match."
+     }
+    }
+   }
+  }
+ }
+}

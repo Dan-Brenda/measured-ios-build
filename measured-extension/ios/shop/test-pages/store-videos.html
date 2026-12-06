@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved page: a store's videos</title>
+<!--
+  Phase 420 (Dan's iPhone, 2026-10-11: SKIMS' and Blush's videos in the Shop
+  tab). A store page's videos as stores play them: a muted one that starts by
+  itself, one with sound, and the store's own script starting a stopped video
+  again, every 0.8 s and on each touch. ios/scripts/stage.js puts the clip
+  (store-video.mp4, 3 s of H.264 and AAC) in the page as a data: address, since
+  a saved page's loads are blocked, and stages it for Debug builds only.
+  The line at the top says how each video is: the UI test reads it.
+-->
+<style>
+  body { font: 16px -apple-system, sans-serif; margin: 0; }
+  video { display: block; width: 100%; height: 220px; background: #222; }
+  .filler { height: 900px; padding: 16px; background: linear-gradient(#fff, #eee); }
+  #status { position: fixed; top: 0; left: 0; right: 0; padding: 4px 8px; font-size: 12px; background: rgba(255,255,255,.9); z-index: 5; }
+</style>
+</head>
+<body>
+<p id="status">video status starting</p>
+<video id="muted" muted autoplay loop playsinline data-keep-playing></video>
+<div class="filler"><h1>A store's page with videos</h1><p>A muted video above, a video with sound below.</p></div>
+<video id="sound" autoplay loop playsinline data-keep-playing></video>
+<div class="filler"><p>More of the page.</p></div>
+<div class="filler"><p id="bottom">Bottom of the saved page</p></div>
+<script>
+  var clip = 'data:video/mp4;base64,__STORE_VIDEO_BASE64__';
+  var videos = Array.prototype.slice.call(document.querySelectorAll('video'));
+  videos.forEach(function (v) { v.src = clip; });
+  function start(v) { v.play().then(function () { delete v.dataset.err; }, function (e) { v.dataset.err = e.name; }); }
+  function startAgain() { videos.forEach(function (v) { if (v.paused) start(v); }); }
+  videos.forEach(start);
+  setInterval(startAgain, 800);
+  document.addEventListener('touchend', startAgain, { passive: true });
+  function describe(v) {
+    return v.id + (v.paused ? ' paused' : ' playing') + (v.webkitDisplayingFullscreen ? ' fullscreen' : ' inline') + (v.dataset.err ? ' ' + v.dataset.err : '');
+  }
+  setInterval(function () {
+    document.getElementById('status').textContent = 'video status ' + videos.map(describe).join('; ') + '; scrolled ' + Math.round(window.scrollY);
+  }, 400);
+</script>
+</body>
+</html>
