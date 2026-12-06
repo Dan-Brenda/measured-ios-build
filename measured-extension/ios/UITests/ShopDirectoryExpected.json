@@ -1,0 +1,1470 @@
+{
+  "_comment": "Written by ios/scripts/shop-directory-expected.js from src/storeDirectory.js, ios/shop/stores.json and the calculator's brands (Phase 502). Not edited by hand.",
+  "queries": [
+    "wal",
+    "nord",
+    "target",
+    "wacoal",
+    "costco",
+    "w",
+    "pour moi",
+    "blush",
+    "skims"
+  ],
+  "band": {
+    "title": "Where it works",
+    "text": "Amazon, Walmart, Target, Macy's, Kohl's, Nordstrom, TJ Maxx and many more.",
+    "seeAll": "See all",
+    "label": "Where it works: Amazon, Walmart, Target, Macy's, Kohl's, Nordstrom, TJ Maxx and many more. See all stores."
+  },
+  "tiles": [
+    {
+      "id": "big",
+      "name": "Big stores",
+      "examples": [
+        "Amazon",
+        "Walmart",
+        "Target"
+      ],
+      "more": false,
+      "label": "Big stores: Amazon, Walmart and Target.",
+      "stores": [
+        "amazon",
+        "walmart",
+        "target"
+      ]
+    },
+    {
+      "id": "department",
+      "name": "Department stores",
+      "examples": [
+        "Macy's",
+        "Nordstrom",
+        "Kohl's"
+      ],
+      "more": true,
+      "label": "Department stores: Macy's, Nordstrom, Kohl's and more.",
+      "stores": [
+        "macys",
+        "nordstrom",
+        "kohls",
+        "jcpenney"
+      ]
+    },
+    {
+      "id": "offPrice",
+      "name": "Off-price",
+      "examples": [
+        "TJ Maxx",
+        "Marshalls",
+        "Nordstrom Rack"
+      ],
+      "more": true,
+      "label": "Off-price: TJ Maxx, Marshalls, Nordstrom Rack and more.",
+      "stores": [
+        "tjmaxx",
+        "marshalls",
+        "nordstromrack",
+        "sierra"
+      ]
+    },
+    {
+      "id": "plus",
+      "name": "Plus size",
+      "examples": [
+        "Torrid",
+        "Lane Bryant",
+        "CUUP"
+      ],
+      "more": true,
+      "label": "Plus size: Torrid, Lane Bryant, CUUP and more.",
+      "stores": [
+        "torrid",
+        "lanebryant",
+        "cuup",
+        "evelynbobbie",
+        "elomi"
+      ],
+      "subtitle": "Stores that carry bras in larger bands."
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "examples": [
+        "Nike",
+        "Brooks",
+        "New Balance"
+      ],
+      "more": true,
+      "label": "Sports: Nike, Brooks, New Balance and more.",
+      "stores": [
+        "nike",
+        "brooks",
+        "newbalance",
+        "champion",
+        "lululemon",
+        "vuori",
+        "aloyoga",
+        "fabletics",
+        "asics",
+        "beyondyoga",
+        "gymshark",
+        "halara",
+        "popflex",
+        "shefit",
+        "sweatybetty"
+      ]
+    },
+    {
+      "id": "nursing",
+      "name": "Nursing",
+      "examples": [
+        "Kindred Bravely",
+        "Momcozy",
+        "Ingrid & Isabel"
+      ],
+      "more": true,
+      "label": "Nursing: Kindred Bravely, Momcozy, Ingrid & Isabel and more.",
+      "stores": [
+        "kindredbravely",
+        "momcozy",
+        "ingridandisabel",
+        "breastfeedingsupply"
+      ]
+    },
+    {
+      "id": "brands",
+      "name": "Brand stores",
+      "examples": [
+        "Victoria's Secret",
+        "Blush",
+        "Naturana"
+      ],
+      "more": true,
+      "label": "Brand stores: Victoria's Secret, Blush, Naturana and more.",
+      "stores": [
+        "victoriassecret",
+        "blush",
+        "naturana",
+        "thirdlove",
+        "oldnavy",
+        "aerie",
+        "skims",
+        "calvinklein",
+        "torrid",
+        "lanebryant",
+        "savagex",
+        "natori",
+        "chantelle",
+        "soma",
+        "adoreme",
+        "knix",
+        "cuup",
+        "lasenza",
+        "jockey",
+        "nike",
+        "evelynbobbie",
+        "panache",
+        "freya",
+        "elomi",
+        "fantasie",
+        "simoneperele",
+        "honeybirdette",
+        "montelle",
+        "freepeople",
+        "honeylove",
+        "pepper",
+        "huit",
+        "cottonon",
+        "felina",
+        "harperwilde",
+        "ongossamer",
+        "lemystere",
+        "amoena",
+        "araks",
+        "pact",
+        "kindredbravely",
+        "brooks",
+        "newbalance",
+        "athleta",
+        "champion",
+        "lululemon",
+        "vuori",
+        "aloyoga",
+        "bluebella",
+        "fabletics",
+        "kiki",
+        "livy",
+        "momcozy",
+        "spanx",
+        "asics",
+        "aubade",
+        "beyondyoga",
+        "bouxavenue",
+        "girlfriend",
+        "gymshark",
+        "halara",
+        "ingridandisabel",
+        "maisonlejaby",
+        "mariejo",
+        "marliesdekkers",
+        "popflex",
+        "shapermint",
+        "shefit",
+        "sweatybetty",
+        "zara"
+      ]
+    },
+    {
+      "id": "more",
+      "name": "Shops with many brands",
+      "examples": [
+        "Bare Necessities",
+        "Breastfeeding Supply",
+        "Next"
+      ],
+      "more": false,
+      "label": "Shops with many brands: Bare Necessities, Breastfeeding Supply and Next.",
+      "stores": [
+        "barenecessities",
+        "breastfeedingsupply",
+        "nextus"
+      ]
+    }
+  ],
+  "aToZ": [
+    {
+      "letter": "A",
+      "stores": [
+        {
+          "name": "Adore Me",
+          "line": ""
+        },
+        {
+          "name": "Aerie",
+          "line": ""
+        },
+        {
+          "name": "Alo Yoga",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Amazon",
+          "line": "Many brands"
+        },
+        {
+          "name": "Amoena",
+          "line": ""
+        },
+        {
+          "name": "Araks",
+          "line": ""
+        },
+        {
+          "name": "ASICS",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Athleta",
+          "line": ""
+        },
+        {
+          "name": "Aubade",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "B",
+      "stores": [
+        {
+          "name": "Bare Necessities",
+          "line": "Many brands"
+        },
+        {
+          "name": "Beyond Yoga",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Bluebella",
+          "line": ""
+        },
+        {
+          "name": "Blush",
+          "line": ""
+        },
+        {
+          "name": "Boux Avenue",
+          "line": ""
+        },
+        {
+          "name": "Breastfeeding Supply",
+          "line": "Many brands, nursing bras"
+        },
+        {
+          "name": "Brooks",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "C",
+      "stores": [
+        {
+          "name": "Calvin Klein",
+          "line": ""
+        },
+        {
+          "name": "Champion",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Chantelle",
+          "line": ""
+        },
+        {
+          "name": "Cotton On",
+          "line": ""
+        },
+        {
+          "name": "CUUP",
+          "line": "Plus sizes"
+        }
+      ]
+    },
+    {
+      "letter": "E",
+      "stores": [
+        {
+          "name": "Elomi",
+          "line": "Plus sizes"
+        },
+        {
+          "name": "Evelyn & Bobbie",
+          "line": "Plus sizes"
+        }
+      ]
+    },
+    {
+      "letter": "F",
+      "stores": [
+        {
+          "name": "Fabletics",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Fantasie",
+          "line": ""
+        },
+        {
+          "name": "Felina",
+          "line": ""
+        },
+        {
+          "name": "Free People",
+          "line": ""
+        },
+        {
+          "name": "Freya",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "G",
+      "stores": [
+        {
+          "name": "Girlfriend Collective",
+          "line": ""
+        },
+        {
+          "name": "Gymshark",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "H",
+      "stores": [
+        {
+          "name": "Halara",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Harper Wilde",
+          "line": ""
+        },
+        {
+          "name": "Honey Birdette",
+          "line": ""
+        },
+        {
+          "name": "Honeylove",
+          "line": ""
+        },
+        {
+          "name": "HUIT",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "I",
+      "stores": [
+        {
+          "name": "Ingrid & Isabel",
+          "line": "Nursing bras"
+        }
+      ]
+    },
+    {
+      "letter": "J",
+      "stores": [
+        {
+          "name": "JCPenney",
+          "line": "Many brands"
+        },
+        {
+          "name": "Jockey",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "K",
+      "stores": [
+        {
+          "name": "Kiki de Montparnasse",
+          "line": ""
+        },
+        {
+          "name": "Kindred Bravely",
+          "line": "Nursing bras"
+        },
+        {
+          "name": "Knix",
+          "line": ""
+        },
+        {
+          "name": "Kohl's",
+          "line": "Many brands"
+        }
+      ]
+    },
+    {
+      "letter": "L",
+      "stores": [
+        {
+          "name": "La Senza",
+          "line": ""
+        },
+        {
+          "name": "Lane Bryant",
+          "line": "Plus sizes"
+        },
+        {
+          "name": "Le Mystère",
+          "line": ""
+        },
+        {
+          "name": "Livy",
+          "line": ""
+        },
+        {
+          "name": "lululemon",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "M",
+      "stores": [
+        {
+          "name": "Macy's",
+          "line": "Many brands"
+        },
+        {
+          "name": "Maison Lejaby",
+          "line": ""
+        },
+        {
+          "name": "Marie Jo",
+          "line": ""
+        },
+        {
+          "name": "Marlies Dekkers",
+          "line": ""
+        },
+        {
+          "name": "Marshalls",
+          "line": "Off-price, many brands"
+        },
+        {
+          "name": "Momcozy",
+          "line": "Nursing bras"
+        },
+        {
+          "name": "Montelle",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "N",
+      "stores": [
+        {
+          "name": "Natori",
+          "line": ""
+        },
+        {
+          "name": "Naturana",
+          "line": ""
+        },
+        {
+          "name": "New Balance",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Next",
+          "line": "Many brands"
+        },
+        {
+          "name": "Nike",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Nordstrom",
+          "line": "Many brands"
+        },
+        {
+          "name": "Nordstrom Rack",
+          "line": "Off-price, many brands"
+        }
+      ]
+    },
+    {
+      "letter": "O",
+      "stores": [
+        {
+          "name": "Old Navy",
+          "line": ""
+        },
+        {
+          "name": "On Gossamer",
+          "line": ""
+        }
+      ]
+    },
+    {
+      "letter": "P",
+      "stores": [
+        {
+          "name": "Pact",
+          "line": ""
+        },
+        {
+          "name": "Panache",
+          "line": ""
+        },
+        {
+          "name": "Pepper",
+          "line": ""
+        },
+        {
+          "name": "POPFLEX",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "S",
+      "stores": [
+        {
+          "name": "Savage X Fenty",
+          "line": ""
+        },
+        {
+          "name": "Shapermint",
+          "line": ""
+        },
+        {
+          "name": "SHEFIT",
+          "line": "Sports bras"
+        },
+        {
+          "name": "Sierra",
+          "line": "Off-price, many brands"
+        },
+        {
+          "name": "Simone Perele",
+          "line": ""
+        },
+        {
+          "name": "SKIMS",
+          "line": ""
+        },
+        {
+          "name": "Soma",
+          "line": ""
+        },
+        {
+          "name": "SPANX",
+          "line": ""
+        },
+        {
+          "name": "Sweaty Betty",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "T",
+      "stores": [
+        {
+          "name": "Target",
+          "line": "Many brands"
+        },
+        {
+          "name": "ThirdLove",
+          "line": ""
+        },
+        {
+          "name": "TJ Maxx",
+          "line": "Off-price, many brands"
+        },
+        {
+          "name": "Torrid",
+          "line": "Plus sizes"
+        }
+      ]
+    },
+    {
+      "letter": "V",
+      "stores": [
+        {
+          "name": "Victoria's Secret",
+          "line": ""
+        },
+        {
+          "name": "Vuori",
+          "line": "Sports bras"
+        }
+      ]
+    },
+    {
+      "letter": "W",
+      "stores": [
+        {
+          "name": "Walmart",
+          "line": "Many brands"
+        }
+      ]
+    },
+    {
+      "letter": "Z",
+      "stores": [
+        {
+          "name": "Zara",
+          "line": ""
+        }
+      ]
+    }
+  ],
+  "shoppingFor": [
+    {
+      "id": "bras",
+      "examples": [
+        "Victoria's Secret",
+        "ThirdLove",
+        "Soma"
+      ],
+      "label": "Bras: Victoria's Secret, ThirdLove, Soma and more."
+    },
+    {
+      "id": "swim",
+      "examples": [
+        "Aerie",
+        "Victoria's Secret",
+        "Old Navy"
+      ],
+      "label": "Swim: Aerie, Victoria's Secret, Old Navy and more."
+    },
+    {
+      "id": "underwear",
+      "examples": [
+        "Aerie",
+        "Jockey",
+        "Calvin Klein"
+      ],
+      "label": "Underwear: Aerie, Jockey, Calvin Klein and more."
+    }
+  ],
+  "garments": {
+    "amazon": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "big"
+    },
+    "walmart": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "big"
+    },
+    "target": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "big"
+    },
+    "macys": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "department"
+    },
+    "nordstrom": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "department"
+    },
+    "kohls": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "department"
+    },
+    "jcpenney": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "department"
+    },
+    "tjmaxx": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "offPrice"
+    },
+    "marshalls": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "offPrice"
+    },
+    "nordstromrack": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "offPrice"
+    },
+    "sierra": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "offPrice"
+    },
+    "victoriassecret": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "blush": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "naturana": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "thirdlove": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "oldnavy": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "aerie": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "skims": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "calvinklein": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "torrid": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "plus"
+    },
+    "lanebryant": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "plus"
+    },
+    "savagex": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "natori": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "chantelle": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "soma": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "adoreme": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "brands"
+    },
+    "knix": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "cuup": {
+      "lit": [
+        "bras",
+        "swim",
+        "underwear"
+      ],
+      "label": "Bras, swim and underwear sized here",
+      "type": "plus"
+    },
+    "lasenza": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "jockey": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "nike": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "evelynbobbie": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "plus"
+    },
+    "panache": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "freya": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "elomi": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "plus"
+    },
+    "fantasie": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "simoneperele": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "honeybirdette": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "montelle": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "freepeople": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "honeylove": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "pepper": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "huit": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "cottonon": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "felina": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "harperwilde": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "ongossamer": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "lemystere": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "amoena": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "araks": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "pact": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "kindredbravely": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "nursing"
+    },
+    "brooks": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "newbalance": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "athleta": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "champion": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "sports"
+    },
+    "lululemon": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "sports"
+    },
+    "vuori": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "aloyoga": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "bluebella": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "fabletics": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "kiki": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "livy": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "momcozy": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "nursing"
+    },
+    "spanx": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "asics": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "aubade": {
+      "lit": [
+        "bras",
+        "swim"
+      ],
+      "label": "Bras and swim sized here",
+      "type": "brands"
+    },
+    "beyondyoga": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "bouxavenue": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "girlfriend": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "gymshark": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "halara": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "ingridandisabel": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "nursing"
+    },
+    "maisonlejaby": {
+      "lit": [
+        "bras",
+        "underwear"
+      ],
+      "label": "Bras and underwear sized here",
+      "type": "brands"
+    },
+    "mariejo": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "marliesdekkers": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "popflex": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "shapermint": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "shefit": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "sweatybetty": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "sports"
+    },
+    "zara": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "brands"
+    },
+    "barenecessities": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "more"
+    },
+    "breastfeedingsupply": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "more"
+    },
+    "nextus": {
+      "lit": [
+        "bras"
+      ],
+      "label": "Bras sized here",
+      "type": "more"
+    }
+  },
+  "searches": {
+    "wal": {
+      "stores": [
+        "walmart"
+      ],
+      "brands": [],
+      "noMatch": null
+    },
+    "nord": {
+      "stores": [
+        "nordstrom",
+        "nordstromrack"
+      ],
+      "brands": [],
+      "noMatch": null
+    },
+    "target": {
+      "stores": [
+        "target"
+      ],
+      "brands": [
+        [
+          "Auden (Target) isn't a store on the list.",
+          "Your size at Auden (Target)",
+          "Opens My sizes at Auden (Target)."
+        ]
+      ],
+      "noMatch": null
+    },
+    "wacoal": {
+      "stores": [],
+      "brands": [
+        [
+          "Wacoal isn't a store on the list.",
+          "Your size at Wacoal",
+          "Opens My sizes at Wacoal."
+        ]
+      ],
+      "noMatch": null
+    },
+    "costco": {
+      "stores": [],
+      "brands": [],
+      "noMatch": "Not on the list. On other stores, Measured Size reads what it can and says when it can't. Type the store's web address and tap Go."
+    },
+    "w": {
+      "stores": [
+        "walmart",
+        "pepper",
+        "harperwilde",
+        "pact",
+        "newbalance",
+        "sweatybetty"
+      ],
+      "brands": [
+        [
+          "Warner's isn't a store on the list.",
+          "Your size at Warner's",
+          "Opens My sizes at Warner's."
+        ],
+        [
+          "Honeydew isn't a store on the list.",
+          "Your size at Honeydew",
+          "Opens My sizes at Honeydew."
+        ],
+        [
+          "sewn. isn't a store on the list.",
+          "Your size at sewn.",
+          "Opens My sizes at sewn.."
+        ],
+        [
+          "Wacoal isn't a store on the list.",
+          "Your size at Wacoal",
+          "Opens My sizes at Wacoal."
+        ],
+        [
+          "Wolford isn't a store on the list.",
+          "Your size at Wolford",
+          "Opens My sizes at Wolford."
+        ],
+        [
+          "Wonderbra isn't a store on the list.",
+          "Your size at Wonderbra",
+          "Opens My sizes at Wonderbra."
+        ]
+      ],
+      "noMatch": null
+    },
+    "pour moi": {
+      "stores": [],
+      "brands": [
+        [
+          "Pour Moi isn't a store on the list.",
+          "Your size at Pour Moi",
+          "Opens My sizes at Pour Moi."
+        ]
+      ],
+      "noMatch": null
+    },
+    "blush": {
+      "stores": [
+        "blush"
+      ],
+      "brands": [],
+      "noMatch": null
+    },
+    "skims": {
+      "stores": [
+        "skims"
+      ],
+      "brands": [],
+      "noMatch": null
+    }
+  },
+  "home": {
+    "shopOnline": "Your size on every bra at Amazon, Walmart, Target and many more stores.",
+    "eachBrand": "Victoria's Secret, Vanity Fair, Bali and many more, in their own labels, even with no signal."
+  },
+  "welcome": "Works at Amazon, Walmart, Target and many more stores.",
+  "about": {
+    "title": "Where it works",
+    "text": "Measured Size reads 84 stores and knows the sizes of 185 brands. The stores are in the Shop tab; the brands in My sizes."
+  }
+}
